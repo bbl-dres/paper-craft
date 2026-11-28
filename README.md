@@ -47,13 +47,6 @@ node --test
 node tests/browser/run.mjs
 ```
 
-## Documentation
-
-- [Implementation plan](docs/implementation-plan.md): scope, decisions, file structure, modules, data model.
-- [Code review](docs/reviews/2026-11-28-code-review.md), [design review](docs/reviews/2026-11-28-design-review.md) and [text review](docs/reviews/2026-11-28-text-review.md): findings and what was done about them.
-- [Research](docs/research/mesh-unfolding-and-layout.md): prior art for mesh unfolding and page layout.
-- [Design study](docs/wireframes/): the frames this prototype follows.
-
 ## License
 
 [MIT License](LICENSE). The Inter typeface is loaded from Google Fonts under the SIL Open Font License.
