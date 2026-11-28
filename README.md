@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > [!CAUTION]
-> Unofficial prototype for demonstration only. It is an independent concept based on the desktop tool Pepakura Designer, not that vendor's product, and not every function of the design study is built.
+> Unofficial prototype for demonstration only.
 
 Browser-based prototype that turns a 3D model into a printable paper pattern: load a model, set its finished size, unfold it, adjust the pattern, download it.
 
