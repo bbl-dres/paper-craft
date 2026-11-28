@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Unfolding preview</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.4;color:#15181B}
+a{color:#2447D8}a:hover{color:#1A36A8}
+:focus-visible{outline:2px solid #15181B;outline-offset:2px;box-shadow:0 0 0 5px #FFFFFF}
+::placeholder{color:#5B6168;opacity:1}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{box-sizing:border-box;height:44px;padding:0 16px;border:1px solid #868D95;border-radius:8px;background:#FFFFFF;color:#15181B;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#F3F4F1;color:#15181B}
+.pri{background:#2447D8;border-color:#2447D8;color:#FFFFFF;font-weight:600}
+.pri:hover{background:#1A36A8;color:#FFFFFF}
+.ico{width:44px;padding:0}
+.tool{position:relative;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:#3A4046;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.tip{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:4px 8px;border-radius:6px;background:#15181B;color:#FFFFFF;font:500 12px Inter,system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0}
+.tool:hover .tip,.tool:focus-visible .tip{opacity:1}
+.tool:hover{background:#ECEEEA}
+.tool[aria-pressed="true"]{background:#E8ECFB;color:#1A36A8}
+.ttl{box-sizing:border-box;max-width:100%;height:44px;padding:0 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#15181B;font:600 14px Inter,system-ui,sans-serif;cursor:text}
+.ttl:hover,.ttl:focus{border-color:#868D95;background:#FFFFFF}
+.num{font-variant-numeric:tabular-nums}
+.sec{margin:0 0 8px;font-size:12px;font-weight:600;color:#5B6168}
+.sw{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.sw input{width:18px;height:18px;margin:0;accent-color:#2447D8}
+.fld{box-sizing:border-box;width:100%;height:44px;border:1px solid #868D95;border-radius:8px;padding:0 12px;font:500 14px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#15181B;background:#FFFFFF}
+.lbl{display:block;margin-bottom:4px;font-size:12px;color:#5B6168}
+summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;color:#5B6168;list-style:none}
+details[open]>summary svg{transform:rotate(180deg)}
+.shell{height:100vh;min-height:640px}
+@media(max-width:760px){.split{display:none}.shell{height:auto}}
+.trow{display:flex;align-items:center;gap:8px;height:36px;padding-right:4px;border-radius:6px}
+.trow:hover{background:#F3F4F1}
+.trow[data-sel="true"]{background:#FBEEE6}
+.tchev{flex:none;width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:#5B6168;cursor:pointer}
+.tbadge{flex:none;width:24px;height:24px;align-items:center;justify-content:center;border-radius:6px;font-size:12px;font-weight:700}
+.tname{flex:1 1 0;min-width:0;height:36px;padding:0;border:0;background:transparent;color:#15181B;font:500 14px Inter,system-ui,sans-serif;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.tin{flex:1 1 0;min-width:0;box-sizing:border-box;height:28px;padding:0 6px;border:1px solid #2447D8;border-radius:6px;background:#FFFFFF;color:#15181B;font:500 14px Inter,system-ui,sans-serif}
+.tmeta{flex:none;font-size:12px;color:#5B6168;white-space:nowrap}
+.tpen{flex:none;width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:#3A4046;cursor:pointer;opacity:0}
+.tpen:hover{background:#DCDFDA}
+.trow:hover .tpen,.trow:focus-within .tpen,.trow[data-sel="true"] .tpen,.trow[data-edit="true"] .tpen{opacity:1}
+</style>
+</helmet>
+<div class="shell" style="position: relative; display: flex; flex-direction: column; background: #F3F4F1">
+
+<header style="box-sizing: border-box; min-height: 65px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px; background: #FFFFFF; border-bottom: 1px solid #DCDFDA">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-size: 16px; font-weight: 700; letter-spacing: -0.01em">Paper Craft</span>
+<span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #E8ECFB; color: #1A36A8">Concept</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding-left: 12px; border-left: 1px solid #DCDFDA; min-height: 24px">
+<input class="ttl" aria-label="Project name" title="Edit project name" value="{{ name }}" onChange="{{ setName }}" style="width: {{ nameW }}">
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto">
+<div style="position: relative">
+<button class="btn" type="button" aria-expanded="{{ newExp }}" aria-controls="newm" onClick="{{ toggleNew }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>New model</button>
+<sc-if value="{{ newOpen }}" hint-placeholder-val="{{ false }}">
+<div id="newm" role="dialog" aria-labelledby="t-new" style="position: absolute; top: 58px; left: 0; z-index: 10; width: 320px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 0 0 1px #DCDFDA, 0 12px 32px rgba(21,24,27,0.22)">
+<h2 id="t-new" style="margin: 0; font-size: 16px; font-weight: 600">Start with a new model?</h2>
+<p style="margin: 0; color: #3A4046">This pattern is not stored anywhere. To keep it, <a href="Export.dc.html">download the project file</a> first.</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px">
+<button class="btn" type="button" onClick="{{ toggleNew }}">Cancel</button>
+<a class="btn" href="Start.dc.html" style="background: #15181B; border-color: #15181B; color: #FFFFFF; font-weight: 600">Start fresh</a>
+</div>
+</div>
+</sc-if>
+</div>
+<div style="position: relative">
+<button class="btn" type="button" aria-expanded="{{ setupExp }}" aria-controls="setup" onClick="{{ toggleSetup }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 5h6M13 5h1M2 11h1M8 11h6"></path><circle cx="10.5" cy="5" r="2"></circle><circle cx="5.5" cy="11" r="2"></circle></svg>Size and paper</button>
+<sc-if value="{{ setupOpen }}" hint-placeholder-val="{{ false }}">
+<div id="setup" role="dialog" aria-labelledby="t-setup" style="position: absolute; top: 58px; left: 0; z-index: 10; width: 340px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 0 0 1px #DCDFDA, 0 12px 32px rgba(21,24,27,0.22)">
+<h2 id="t-setup" style="margin: 0; font-size: 16px; font-weight: 600">Size and paper</h2>
+<div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div><label class="lbl" for="h">Height<span class="vh"> in millimetres</span></label><div style="position: relative"><input class="fld" id="h" value="{{ h }}" onChange="{{ setH }}" style="padding-right: 40px"><span aria-hidden="true" style="position: absolute; right: 12px; top: 0; line-height: 44px; font-size: 12px; color: #5B6168">mm</span></div></div>
+<div><label class="lbl" for="w">Width<span class="vh"> in millimetres</span></label><div style="position: relative"><input class="fld" id="w" value="{{ w }}" onChange="{{ setW }}" style="padding-right: 40px"><span aria-hidden="true" style="position: absolute; right: 12px; top: 0; line-height: 44px; font-size: 12px; color: #5B6168">mm</span></div></div>
+<div><label class="lbl" for="d">Depth<span class="vh"> in millimetres</span></label><div style="position: relative"><input class="fld" id="d" value="{{ d }}" onChange="{{ setD }}" style="padding-right: 40px"><span aria-hidden="true" style="position: absolute; right: 12px; top: 0; line-height: 44px; font-size: 12px; color: #5B6168">mm</span></div></div>
+</div>
+<label class="sw" style="margin-top: 4px"><input type="checkbox" checked="{{ aspect }}" onChange="{{ toggleAspect }}"><span>Keep aspect ratio</span></label>
+</div>
+<div style="padding-top: 16px; border-top: 1px solid #DCDFDA">
+<div class="lbl">Scale</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<label for="sc">1 unit in the file =<span class="vh"> millimetres</span></label>
+<div style="position: relative; width: 120px"><input class="fld" id="sc" value="{{ scale }}" onChange="{{ setScale }}" style="padding-right: 40px"><span aria-hidden="true" style="position: absolute; right: 12px; top: 0; line-height: 44px; font-size: 12px; color: #5B6168">mm</span></div>
+</div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #5B6168">The file measures <span class="num">175.0 × 247.1 × 194.9</span> units.</p>
+</div>
+<div><label class="lbl" for="paper">Paper</label><select class="fld" id="paper"><option>A4 portrait</option><option>A4 landscape</option><option>A3 portrait</option><option>Letter</option></select></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font-size: 12px; color: #5B6168">Applies to the whole project.</span>
+<button class="btn" type="button" onClick="{{ toggleSetup }}">Done</button>
+</div>
+</div>
+</sc-if>
+</div>
+<button class="btn" type="button"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 9a5.5 5.5 0 1 1 1.6 5M4.5 15v-3.5H8"></path></svg>Unfold again</button>
+<button class="btn pri" type="button" aria-haspopup="dialog" onClick="{{ toggleExport }}">Export</button>
+</div>
+</header>
+
+<h1 class="vh">Unfold – edit the pattern</h1>
+<div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; min-height: 0">
+
+<section aria-labelledby="t-model" style="flex: {{ g3 }} 1 0px; min-width: 300px; min-height: 560px; overflow: hidden; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; background: #ECEEEA">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 0">
+<h2 id="t-model" style="margin: 0; font-size: 16px; font-weight: 600">3D preview</h2>
+<span style="display: {{ previewTagDisplay }}; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #15181B; color: #FFFFFF">Unfolding preview</span>
+</div>
+<div style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 320px">
+<div role="img" aria-label="{{ stageLabel }}" style="position: relative; width: 100%; max-width: calc((100vh - 280px) * 0.95); aspect-ratio: 822 / 860; display: {{ previewDisplay }}">
+<img src="./assets/eb829b38ed0b2d7995ab9ca9ad9c27e3.png" alt="" style="position: absolute; left: 8%; top: 10%; width: 84%; height: 80%; object-fit: contain; opacity: {{ o1 }}">
+<img src="./assets/5bef34306ef43c20d0484c305bf92c9d.png" alt="" style="position: absolute; left: 8%; top: 10%; width: 84%; height: 80%; object-fit: contain; opacity: {{ o2 }}">
+<div style="position: absolute; left: 10%; top: 22%; width: 80%; display: flex; gap: 4%; opacity: {{ o3 }}">
+<img src="./assets/eb39b99287431999f2ee33c7b910b582.png" alt="" style="width: 48%; height: auto; background: #FFFFFF; box-shadow: 0 0 0 1px #DCDFDA, 0 8px 20px rgba(21,24,27,0.10)">
+<img src="./assets/7483dddb84ed8dcd024b29f7b4fe8ddc.png" alt="" style="width: 48%; height: auto; background: #FFFFFF; box-shadow: 0 0 0 1px #DCDFDA, 0 8px 20px rgba(21,24,27,0.10)">
+</div>
+</div>
+<div style="position: relative; width: 100%; max-width: calc((100vh - 280px) * 0.95); margin-right: auto; display: {{ normalDisplay }}">
+<img src="./assets/64650a3ed11d6ee5c5d844fbd2000edf.png" alt="Textured 3D model of the Bundeshaus inside its bounding box, cut edges outlined in blue. The selected part F is marked." style="display: block; width: 100%; height: auto">
+<span class="num" style="position: absolute; left: 18.7%; top: 12.3%; transform: translate(-50%, -50%); padding: 0 2px; background: #ECEEEA; font-size: 12px; white-space: nowrap">{{ d }} mm</span>
+<span class="num" style="position: absolute; left: 14px; top: 42.4%; transform: translateY(-50%); padding: 0 2px; background: #ECEEEA; font-size: 12px; white-space: nowrap">{{ h }} mm</span>
+<span class="num" style="position: absolute; left: 35%; top: 78.6%; transform: translate(-50%, -50%); padding: 0 2px; background: #ECEEEA; font-size: 12px; white-space: nowrap">{{ w }} mm</span>
+<svg viewBox="0 0 822 860" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"><path d="M252 316L285 372" stroke="#C2410C" stroke-width="3" stroke-linecap="round"></path><circle cx="285" cy="372" r="9" fill="#C2410C" stroke="#FFFFFF" stroke-width="3"></circle></svg>
+<span style="position: absolute; left: 16%; top: 33.5%; padding: 2px 8px; border-radius: 6px; background: #C2410C; color: #FFFFFF; font-size: 12px; font-weight: 600; white-space: nowrap">F · <span lang="de">{{ fName }}</span></span>
+</div>
+</div>
+<div style="min-height: 56px; margin-bottom: 4px; padding: 0 16px; display: flex; align-items: center; justify-content: center">
+<div role="group" aria-label="Unfolding preview" style="flex: 1 1 100%; box-sizing: border-box; min-height: 56px; display: {{ barDisplay }}; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 0 0 1px #DCDFDA, 0 2px 6px rgba(21,24,27,0.08)">
+<button class="btn ico" type="button" aria-label="{{ playLabel }}" onClick="{{ togglePlay }}" style="flex: none; background: #15181B; border-color: #15181B; color: #FFFFFF"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="display: {{ playIconDisplay }}"><path d="M4.5 2.5v11l9-5.5z"></path></svg><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="display: {{ pauseIconDisplay }}"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"></path></svg></button>
+<span style="font-size: 12px; color: #5B6168">Folded</span>
+<input type="range" min="0" max="100" value="{{ t }}" onChange="{{ setT }}" aria-label="Unfolding progress, from folded to flat" style="flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: #2447D8">
+<span style="font-size: 12px; color: #5B6168">Flat</span>
+<span class="num" style="flex: none; width: 44px; text-align: right">{{ tText }}</span>
+<button class="btn ico" type="button" aria-label="Close preview" onClick="{{ closePreview }}" style="flex: none; border-color: transparent"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></button>
+</div>
+<button class="btn" type="button" onClick="{{ openPreview }}" style="display: {{ playBtnDisplay }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z"></path></svg>Play unfolding</button>
+</div>
+<div style="flex: none; box-sizing: border-box; min-height: 61px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 8px 16px; border-top: 1px solid #DCDFDA">
+<label class="sw"><input type="checkbox" checked="{{ tex3d }}" onChange="{{ toggleTex3d }}"><span>Texture</span></label>
+<label class="sw"><input type="checkbox" checked="{{ names3d }}" onChange="{{ toggleNames3d }}"><span>Part names</span></label>
+</div>
+</section>
+
+<button class="split" type="button" aria-label="Resize 3D preview and pattern. Drag, or use the left and right arrow keys." onMouseDown="{{ dragStart }}" onTouchStart="{{ dragStart }}" onKeyDown="{{ splitKey }}" style="flex: none; width: 24px; padding: 0; border: 0; background: linear-gradient(#DCDFDA, #DCDFDA) center / 1px 100% no-repeat #ECEEEA; cursor: col-resize; touch-action: none; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="width: 16px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid #868D95; border-radius: 8px; background: #FFFFFF"><svg width="8" height="18" viewBox="0 0 8 18" fill="none" stroke="#3A4046" stroke-width="1.6" stroke-linecap="round"><path d="M2 2v14M6 2v14"></path></svg></span></button>
+
+<section aria-labelledby="t-pattern" style="position: relative; flex: {{ g2 }} 1 0px; min-width: 300px; min-height: 560px; display: flex; flex-direction: column; gap: 16px; padding: 16px; box-sizing: border-box; background: #ECEEEA">
+<h2 id="t-pattern" style="margin: 0; font-size: 16px; font-weight: 600; line-height: 22px">2D pattern</h2>
+<button class="btn ico" type="button" aria-label="Show side panel" onClick="{{ togglePanel }}" style="position: absolute; top: 8px; right: 8px; display: {{ showPanelDisplay }}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.5"></rect><path d="M12.5 4v12"></path></svg></button>
+<div style="flex: 1; display: {{ sheetsDisplay }}; align-items: center; justify-content: center; gap: 24px; min-height: 0">
+<figure style="margin: 0; flex: 1 1 0; max-width: 330px; display: flex; flex-direction: column; gap: 8px">
+<div style="position: relative; padding: 4%; background: #FFFFFF; box-shadow: 0 0 0 1px #DCDFDA, 0 8px 20px rgba(21,24,27,0.10)">
+<img src="./assets/eb39b99287431999f2ee33c7b910b582.png" alt="Unfolded parts on page 1. Part F is selected and shows a move and rotate widget." style="display: block; width: 100%; height: auto">
+<div aria-hidden="true" style="position: absolute; left: 4%; top: 3%; width: 62.5%; height: 34.5%; box-sizing: border-box; border: 2px solid #C2410C"></div>
+<svg width="112" height="112" viewBox="0 0 112 112" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 35.25%; top: 20.25%; margin: -56px 0 0 -56px; pointer-events: none"><g stroke="#FFFFFF" stroke-width="6"><circle cx="56" cy="56" r="40"></circle><path d="M96.0 56.0L103.0 56.0M84.3 27.7L89.2 22.8M56.0 16.0L56.0 9.0M27.7 27.7L22.8 22.8M16.0 56.0L9.0 56.0M27.7 84.3L22.8 89.2M56.0 96.0L56.0 103.0M84.3 84.3L89.2 89.2"></path><path d="M56 56H86M86 56l-7 -5M86 56l-7 5"></path><path d="M56 56V26M56 26l-5 7M56 26l5 7"></path></g><g stroke="#C2410C" stroke-width="2.5"><circle cx="56" cy="56" r="40"></circle><path d="M96.0 56.0L103.0 56.0M84.3 27.7L89.2 22.8M56.0 16.0L56.0 9.0M27.7 27.7L22.8 22.8M16.0 56.0L9.0 56.0M27.7 84.3L22.8 89.2M56.0 96.0L56.0 103.0M84.3 84.3L89.2 89.2"></path><path d="M56 56H86M86 56l-7 -5M86 56l-7 5"></path><path d="M56 56V26M56 26l-5 7M56 26l5 7"></path></g><rect x="51" y="51" width="10" height="10" fill="#C2410C" stroke="#FFFFFF" stroke-width="2"></rect><circle cx="84.3" cy="27.7" r="6.5" fill="#FFFFFF" stroke="#C2410C" stroke-width="2.5"></circle><g font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#C2410C" stroke="#FFFFFF" stroke-width="3" paint-order="stroke"><text x="70" y="72">X</text><text x="64" y="42">Y</text></g></svg>
+<span style="position: absolute; left: 4%; top: 38%; padding: 2px 8px; border-radius: 6px; background: #C2410C; color: #FFFFFF; font-size: 12px; font-weight: 600">F · <span lang="de">{{ fName }}</span></span>
+</div>
+<figcaption style="font-size: 12px; color: #5B6168">Page 1</figcaption>
+</figure>
+<figure style="margin: 0; flex: 1 1 0; max-width: 330px; display: flex; flex-direction: column; gap: 8px">
+<div style="padding: 4%; background: #FFFFFF; box-shadow: 0 0 0 1px #DCDFDA, 0 8px 20px rgba(21,24,27,0.10)">
+<img src="./assets/7483dddb84ed8dcd024b29f7b4fe8ddc.png" alt="Unfolded parts on page 2" style="display: block; width: 100%; height: auto">
+</div>
+<figcaption style="font-size: 12px; color: #5B6168">Page 2</figcaption>
+</figure>
+</div>
+<div style="flex: 1; min-height: 0; display: {{ edgeStageDisplay }}; flex-direction: column; align-items: center; justify-content: center">
+<div style="position: relative; width: 100%; max-width: calc(100vh - 380px); aspect-ratio: 1 / 1; background: #FFFFFF; box-shadow: 0 0 0 1px #DCDFDA, 0 8px 20px rgba(21,24,27,0.10); display: {{ joinDisplay }}" onClick="{{ edgeSwap }}">
+<img src="./assets/3bfa1af2ffb35cf3428aedcad57e96fd.png" alt="Close-up of part E. Two pieces are outlined and an arrow points from an edge of one to the matching edge of the other, showing where they would be joined." style="display: block; width: 100%; height: 100%; object-fit: contain">
+<span style="position: absolute; left: 53%; top: 8%; padding: 2px 8px; border-radius: 6px; background: #15181B; color: #FFFFFF; font-size: 12px; font-weight: 600; white-space: nowrap">Click to join these two edges</span>
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" style="position: absolute; left: 45.2%; top: 11.8%; margin: -2px 0 0 -3px"><path d="M3 2l14 7-6 2-2 6z" fill="#15181B" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+</div>
+<div style="position: relative; width: 100%; max-width: calc(100vh - 380px); aspect-ratio: 1 / 1; background: #FFFFFF; box-shadow: 0 0 0 1px #DCDFDA, 0 8px 20px rgba(21,24,27,0.10); display: {{ splitDisplay }}" onClick="{{ edgeSwap }}">
+<img src="./assets/245002215d2050d32abf3f7dedbed081.png" alt="Close-up of part E as one piece. The fold line between its white body and the grey roof strip is highlighted, showing where the part would be cut." style="display: block; width: 100%; height: 100%; object-fit: contain">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 20.8%; height: 58.4%; width: 0; margin-left: -2px; border-left: 4px solid #E60000"></div>
+<span style="position: absolute; left: 44%; top: 12%; transform: translate(-50%, -50%); padding: 2px 8px; border-radius: 6px; background: #15181B; color: #FFFFFF; font-size: 12px; font-weight: 600; white-space: nowrap">Click to split along this fold</span>
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" style="position: absolute; left: 50%; top: 55%; margin: -2px 0 0 -3px"><path d="M3 2l14 7-6 2-2 6z" fill="#15181B" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+</div>
+</div>
+<div role="toolbar" aria-label="Pattern tools" style="align-self: center; max-width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 0 0 1px #DCDFDA, 0 2px 6px rgba(21,24,27,0.08)">
+<button class="tool" type="button" aria-label="Select" aria-pressed="{{ selPressed }}" onClick="{{ edgeOff }}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l11 6-5 1.5L9 16z"></path></svg><span class="tip" aria-hidden="true">Select</span></button>
+<button class="tool" type="button" aria-label="Join or split edges" aria-pressed="{{ edgePressed }}" onClick="{{ toggleEdge }}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="15" height="10"></rect><path d="M10 5v10" stroke-dasharray="1.5 2.5"></path></svg><span class="tip" aria-hidden="true">Join or split edges</span></button>
+<button class="tool" type="button" aria-label="Measure" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13L13 3l4 4L7 17zM7 9l2 2M10 6l2 2"></path></svg><span class="tip" aria-hidden="true">Measure</span></button>
+<button class="tool" type="button" aria-label="Note" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h10M10 5v10"></path></svg><span class="tip" aria-hidden="true">Note</span></button>
+<span aria-hidden="true" style="align-self: stretch; width: 1px; margin: 6px 4px; background: #DCDFDA"></span>
+<button class="tool" type="button" aria-label="Undo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5L3.5 8.5 7 12M4 8.5h7.5a4 4 0 0 1 0 8H9"></path></svg><span class="tip" aria-hidden="true">Undo</span></button>
+<button class="tool" type="button" aria-label="Redo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5l3.5 3.5L13 12M16 8.5H8.5a4 4 0 0 0 0 8H11"></path></svg><span class="tip" aria-hidden="true">Redo</span></button>
+<span aria-hidden="true" style="align-self: stretch; width: 1px; margin: 6px 4px; background: #DCDFDA"></span>
+<button class="tool" type="button" aria-label="Arrange"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"></path></svg><span class="tip" aria-hidden="true">Arrange</span></button>
+<button class="tool" type="button" aria-label="{{ zoomLabel }}" style="width: auto; min-width: 44px; padding: 0 8px"><span class="num">{{ zoomText }}</span><span class="tip" aria-hidden="true">Zoom</span></button>
+</div>
+<div style="margin: 0 -16px -16px; box-sizing: border-box; min-height: 61px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 12px 16px; border-top: 1px solid #DCDFDA; font-size: 12px; color: #5B6168">
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg width="28" height="6" aria-hidden="true"><path d="M0 3h28" stroke="#15181B" stroke-width="1.6"></path></svg>Cut</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg width="28" height="6" aria-hidden="true"><path d="M0 3h28" stroke="#15181B" stroke-width="1.6" stroke-dasharray="5 3"></path></svg>Mountain fold</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg width="28" height="6" aria-hidden="true"><path d="M0 3h28" stroke="#15181B" stroke-width="1.6" stroke-dasharray="6 2 1 2"></path></svg>Valley fold</span>
+</div>
+</section>
+
+<aside aria-label="Side panel" style="position: relative; flex: 0 1 320px; min-width: 0; min-height: 420px; box-sizing: border-box; display: {{ panelDisplay }}; background: #FFFFFF; border-left: 1px solid #DCDFDA">
+<div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column">
+<div style="flex: 1 1 auto; min-height: 0; overflow-y: auto">
+<div style="padding: 0 16px 16px; display: {{ selDisplay }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px">
+<h2 class="sec" style="margin: 0">Selected part</h2>
+<button class="btn ico" type="button" aria-label="Hide side panel" onClick="{{ togglePanel }}" style="margin-right: -12px; border-color: transparent"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></button>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: #C2410C; color: #FFFFFF; font-size: 16px; font-weight: 700">F</span>
+<div style="flex: 1; min-width: 0"><div lang="de" style="font-weight: 600">{{ fName }}</div><div style="font-size: 12px; color: #5B6168">Page 1</div></div>
+</div>
+</div>
+<div style="padding: 0 8px 12px; display: {{ treeDisplay }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 8px">
+<h2 class="sec" id="h-tree" style="margin: 0">Model</h2>
+<button class="btn ico" type="button" aria-label="Hide side panel" onClick="{{ togglePanel }}" style="margin-right: -12px; border-color: transparent"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></button>
+</div>
+<ul aria-labelledby="h-tree" style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{ tree }}" as="r" hint-placeholder-count="9">
+<li class="trow" data-sel="{{ r.sel }}" data-edit="{{ r.editing }}" style="padding-left: {{ r.pad }}">
+<button class="tchev" type="button" aria-label="{{ r.chevLabel }}" aria-expanded="{{ r.open }}" onClick="{{ r.toggle }}" style="display: {{ r.chevDisplay }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{ r.rot }})"><path d="M6 4l4 4-4 4"></path></svg></button>
+<span class="tbadge" aria-hidden="true" style="display: {{ r.badgeDisplay }}; background: {{ r.badgeBg }}; color: {{ r.badgeInk }}">{{ r.badge }}</span>
+<button class="tname" type="button" lang="de" onDoubleClick="{{ r.startEdit }}" style="display: {{ r.nameDisplay }}; font-weight: {{ r.weight }}">{{ r.name }}</button>
+<input class="tin" lang="de" aria-label="{{ r.inputLabel }}" value="{{ r.name }}" onChange="{{ r.setName }}" onKeyDown="{{ r.key }}" style="display: {{ r.inputDisplay }}">
+<span class="num tmeta">{{ r.meta }}</span>
+<button class="tpen" type="button" aria-label="{{ r.penLabel }}" onClick="{{ r.toggleEdit }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: {{ r.penIcon }}"><path d="M2.5 13.5l.6-3L10.6 3a1.4 1.4 0 0 1 2 0l.4.4a1.4 1.4 0 0 1 0 2L5.5 12.9z"></path><path d="M9.5 4.2l2.3 2.3"></path></svg><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: {{ r.checkIcon }}"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg></button>
+</li>
+</sc-for>
+</ul>
+</div>
+<div style="padding: 0 16px 4px; border-top: 1px solid #DCDFDA">
+<div style="display: flex; align-items: center; min-height: 44px"><h2 class="sec" style="margin: 0">Visibility</h2></div>
+<sc-for list="{{ opts }}" as="o" hint-placeholder-count="6">
+<label class="sw"><input type="checkbox" checked="{{ o.on }}" onChange="{{ o.toggle }}"><span>{{ o.label }}</span></label>
+</sc-for>
+</div>
+<details style="padding: 0 16px; border-top: 1px solid #DCDFDA">
+<summary><h2 class="sec" style="margin: 0">More options</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"></path></svg></summary>
+<sc-for list="{{ more }}" as="o" hint-placeholder-count="7">
+<label class="sw"><input type="checkbox" checked="{{ o.on }}" onChange="{{ o.toggle }}"><span>{{ o.label }}</span></label>
+</sc-for>
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding-left: 30px">
+<label for="thr" style="font-size: 12px; color: #5B6168">Threshold</label>
+<input class="fld" id="thr" value="{{ thr }}" onChange="{{ setThr }}" style="width: 72px">
+<span style="font-size: 12px; color: #5B6168">degrees</span>
+</div>
+</details>
+</div>
+<div style="flex: none; display: flex; flex-direction: column; gap: 2px; padding: 12px 76px 12px 16px; border-top: 1px solid #DCDFDA; font-size: 12px; color: #5B6168">
+<span>21 parts on 2 pages</span>
+<span>A4 portrait · <span class="num">{{ scaleText }}</span></span>
+</div>
+</div>
+</aside>
+
+</div>
+
+<sc-if value="{{ exportOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(21,24,27,0.6)">
+<div role="dialog" aria-modal="true" aria-labelledby="t-exp" style="width: 100%; max-width: 480px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 24px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 24px 64px rgba(21,24,27,0.35)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h2 id="t-exp" style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Export</h2>
+<button class="btn ico" type="button" aria-label="Close" onClick="{{ toggleExport }}" style="border-color: transparent"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></button>
+</div>
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+<legend class="vh">Format</legend>
+<sc-for list="{{ formats }}" as="f" hint-placeholder-count="5">
+<label style="display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 6px 16px; box-sizing: border-box; border: 2px solid {{ f.border }}; border-radius: 12px; background: {{ f.bg }}; cursor: pointer">
+<input type="radio" name="fmt" checked="{{ f.on }}" onChange="{{ f.pick }}" style="flex: none; width: 18px; height: 18px; margin: 0; accent-color: #2447D8">
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">{{ f.title }}</span><span style="display: block; font-size: 12px; color: #5B6168">{{ f.note }}</span></span>
+<span class="num" style="font-weight: 500; color: #3A4046">{{ f.id }}</span>
+</label>
+</sc-for>
+</fieldset>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px">
+<button class="btn" type="button" onClick="{{ toggleExport }}">Cancel</button>
+<button class="btn pri" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10"></path></svg>{{ exportCta }}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<a href="#" aria-label="Source code on GitHub" title="Source code on GitHub" style="position: absolute; right: 16px; bottom: 16px; z-index: 5; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; background: #15181B; color: #FFFFFF; box-shadow: 0 2px 8px rgba(21,24,27,0.25)"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4L1.5 8l4 4M10.5 4l4 4-4 4"></path></svg></a>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"setupOpen":{"section":"Screen states","editor":"boolean","default":false},"newOpen":{"section":"Screen states","editor":"boolean","default":false},"exportOpen":{"section":"Screen states","editor":"boolean","default":false},"panelOpen":{"section":"Screen states","editor":"boolean","default":true},"playOpen":{"section":"Screen states","editor":"boolean","default":true},"edgeMode":{"section":"Screen states","editor":"enum","options":["off","join","split"],"default":"off"},"modelTree":{"section":"Design options","editor":"boolean","default":false},"renaming":{"section":"Design options","editor":"boolean","default":false},"$preview":{"width":1440,"height":880}}'>
+/*
+ * Paper Craft – frame "2 Unfold" (the editor). The same source builds frame "3 Export" with the export modal open.
+ * Design mock: the 3D view and the pattern pages are images; selecting, dragging, tools and downloads do nothing.
+ *
+ * Screen states (also exposed as Tweaks):
+ *   setupOpen   "Size and paper" menu in the header
+ *   newOpen     "New model" confirm in the header
+ *   exportOpen  export modal
+ *   panelOpen   side panel on the right (true by default)
+ *   playOpen    unfolding preview in the 3D pane (frame "2b" is built with this on)
+ *   edgeMode    off, join or split: the Edges tool of the 2D bar is active; join and split are the two hover cases
+ *               the mock can show (frames "2c" and "2d"). In the product it is one tool: an open edge joins, a fold line splits
+ *   modelTree   OPTION, not decided (frame "2e"): a model tree replaces the "Selected part" section of the side panel
+ *   renaming    with modelTree: shows the selected row while it is being renamed
+ * Other state:
+ *   split       width of the 3D preview in percent (30 to 70, default 50)
+ *   h, w, d     finished size in mm; scale = mm per file unit; aspect = keep aspect ratio
+ *   name        project name shown in the header
+ *   fmt         chosen export option (PDF, GUIDE, DXF, SVG, PDO)
+ *   on          switches under "Visibility" and "More options"
+ *   tex3d, names3d  switches of the 3D preview
+ *   playing, t  unfolding preview: running or paused, and its position from 0 (folded) to 100 (flat)
+ */
+class Component extends DCLogic {
+  componentWillUnmount() { if (this._timer) clearInterval(this._timer); }
+  renderVals() {
+    const s = this.state || {};
+    const flag = (k, d) => (s[k] === undefined ? d : s[k]);
+    const defaults = { flaps: true, edge: false, part: true, page: false, angle: false, tex: true, merge: true, bleed: false, emph: false, overlap: false, flat: true, snap: true, auto: true };
+    const on = Object.assign({}, defaults, s.on || {});
+    const rows = (list) => list.map(([k, label]) => ({ label: label, on: on[k], toggle: () => this.setState({ on: Object.assign({}, on, { [k]: !on[k] }) }) }));
+    // model size in the file's own units; the scale is millimetres per unit
+    const SRC = { h: 175, w: 247.142, d: 194.863 };
+    const fit = (f) => ({ h: String(Math.floor(SRC.h * f + 0.01)), w: String(Math.floor(SRC.w * f + 0.01)), d: String(Math.floor(SRC.d * f + 0.01)) });
+    const clean = (e) => e.target.value.replace(/[^0-9.]/g, '');
+    const aspect = flag('aspect', true);
+    const setDim = (k) => (e) => {
+      const v = clean(e);
+      const n = parseFloat(v);
+      if (!aspect || !(n > 0)) { this.setState({ [k]: v }); return; }
+      const f = n / SRC[k];
+      const next = fit(f);
+      next[k] = v;
+      next.scale = String(Math.round(f * 1000) / 1000);
+      this.setState(next);
+    };
+    const setScale = (e) => {
+      const v = clean(e);
+      const n = parseFloat(v);
+      if (!(n > 0)) { this.setState({ scale: v }); return; }
+      const next = fit(n);
+      next.scale = v;
+      this.setState(next);
+    };
+    const scale = flag('scale', '0.503');
+    const setupOpen = flag('setupOpen', this.props.setupOpen ?? false);
+    const newOpen = flag('newOpen', this.props.newOpen ?? false);
+    const name = flag('name', 'Bundeshaus_Papiermodell');
+    const exportOpen = flag('exportOpen', this.props.exportOpen ?? false);
+    const panelOpen = flag('panelOpen', this.props.panelOpen ?? true);
+    // unfolding preview: t runs from 0 (folded model) to 100 (flat pattern)
+    const playOpen = flag('playOpen', this.props.playOpen ?? true);
+    const playing = flag('playing', false);
+    const t = flag('t', 45);
+    const stopTimer = () => { if (this._timer) { clearInterval(this._timer); this._timer = null; } };
+    const startTimer = () => {
+      stopTimer();
+      this._timer = setInterval(() => {
+        const cur = this.state && this.state.t !== undefined ? this.state.t : 45;
+        if (cur >= 100) { stopTimer(); this.setState({ playing: false }); } else { this.setState({ t: cur + 1 }); }
+      }, 80);
+    };
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    // Edges (join or split) is one tool; the same button again or the Select tool ends it
+    const edgeMode = flag('edgeMode', this.props.edgeMode ?? 'off');
+    const joining = edgeMode === 'join', splitting = edgeMode === 'split', edgeOn = joining || splitting;
+    const edgeLast = s.edgeLast || (edgeOn ? edgeMode : 'join');
+    // OPTION (frame "2e"): model tree. Level 1 = components of the uploaded 3D file, level 2 = the parts the unfold made of them.
+    // Both levels can be renamed. The mock keeps part F selected; rows cannot be selected.
+    const modelTree = flag('modelTree', this.props.modelTree ?? false);
+    const TREE = [
+      ['kuppel', 'Kuppel', [['G', 'Tambour', 1], ['M', 'Kuppelschale', 1], ['N', 'Laterne', 1], ['O', 'Fahne links', 1], ['P', 'Fahne rechts', 2]]],
+      ['zentral', 'Zentralbau', [['F', 'Mittelbau', 1], ['H', 'Portikus', 1], ['I', 'Treppe', 1], ['J', 'Dach Mitte', 1]]],
+      ['west', 'Westflügel', [['A', 'Fassade West', 2], ['B', 'Dach West', 2], ['C', 'Hof West', 2], ['K', 'Risalit West', 2]]],
+      ['ost', 'Ostflügel', [['E', 'Flügel rechts', 1], ['D', 'Dach Ost', 1], ['L', 'Hof Ost', 2], ['S', 'Risalit Ost', 2]]],
+      ['tuerme', 'Türme', [['Q', 'Turm links', 2], ['R', 'Turm rechts', 2], ['T', 'Turmdach links', 2], ['U', 'Turmdach rechts', 2]]]
+    ];
+    const treeNames = s.treeNames || {};
+    const treeOpen = s.treeOpen || { zentral: true };
+    const treeEdit = s.treeEdit !== undefined ? s.treeEdit : ((this.props.renaming ?? false) ? 'F' : null);
+    const nameOf = (id, fallback) => (treeNames[id] === undefined ? fallback : treeNames[id]);
+    const treeRow = (id, fallback, comp, open, meta) => {
+      const name = nameOf(id, fallback), editing = treeEdit === id, sel = !comp && id === 'F';
+      return {
+        name: name, meta: meta, sel: sel ? 'true' : 'false', editing: editing ? 'true' : 'false',
+        pad: comp ? '4px' : '36px', weight: comp ? '600' : '500',
+        chevDisplay: comp ? 'flex' : 'none', open: open ? 'true' : 'false', rot: open ? '90deg' : '0deg',
+        chevLabel: (open ? 'Collapse ' : 'Expand ') + name,
+        toggle: () => this.setState({ treeOpen: Object.assign({}, treeOpen, { [id]: !open }) }),
+        badge: comp ? '' : id, badgeDisplay: comp ? 'none' : 'flex', badgeBg: sel ? '#C2410C' : '#ECEEEA', badgeInk: sel ? '#FFFFFF' : '#15181B',
+        nameDisplay: editing ? 'none' : 'block', inputDisplay: editing ? 'block' : 'none',
+        inputLabel: 'Name of ' + (comp ? 'component' : 'part ' + id),
+        setName: (e) => this.setState({ treeNames: Object.assign({}, treeNames, { [id]: e.target.value }) }),
+        key: (e) => { if (e.key === 'Enter' || e.key === 'Escape') this.setState({ treeEdit: null }); },
+        startEdit: () => this.setState({ treeEdit: id }),
+        toggleEdit: () => this.setState({ treeEdit: editing ? null : id }),
+        penLabel: (editing ? 'Finish renaming ' : 'Rename ') + name,
+        penIcon: editing ? 'none' : 'block', checkIcon: editing ? 'block' : 'none'
+      };
+    };
+    const tree = [];
+    TREE.forEach(([cid, cname, parts]) => {
+      const open = !!treeOpen[cid];
+      tree.push(treeRow(cid, cname, true, open, parts.length + ' parts'));
+      if (open) parts.forEach(([pid, pname, page]) => tree.push(treeRow(pid, pname, false, false, 'Page ' + page)));
+    });
+    const fmt = s.fmt || 'PDF';
+    // key, shown file type, title, note, download label
+    const formats = [
+      ['PDF', 'PDF', 'Print at home', 'Pages at true scale', 'Download PDF'],
+      ['GUIDE', 'PDF', 'Assembly guide', 'Build steps, generated automatically', 'Download assembly guide'],
+      ['DXF', 'DXF', 'CNC machine', 'For a laser cutter or a knife cutter', 'Download DXF'],
+      ['SVG', 'SVG', 'Vector drawing', 'To edit in a drawing tool', 'Download SVG'],
+      ['PDO', 'PDO', 'Project file', 'To open and continue later', 'Download project file']
+    ];
+    // split between 3D preview and pattern, in percent for the 3D pane
+    const split = flag('split', 50);
+    const setSplit = (v) => this.setState({ split: Math.max(30, Math.min(70, Math.round(v))) });
+    const percentAt = (handle, x) => {
+      const row = handle.parentElement;
+      const r = row.getBoundingClientRect();
+      const panel = row.querySelector('aside');
+      const side = panel ? panel.getBoundingClientRect().width : 0;
+      return ((x - r.left) / (r.width - side)) * 100;
+    };
+    const dragStart = (e) => {
+      if (this._dragging) return;
+      const handle = e.currentTarget;
+      const move = (ev) => { const p = ev.touches ? ev.touches[0] : ev; setSplit(percentAt(handle, p.clientX)); };
+      const stop = () => {
+        this._dragging = false;
+        document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', stop);
+        document.removeEventListener('touchmove', move); document.removeEventListener('touchend', stop);
+      };
+      this._dragging = true;
+      document.addEventListener('mousemove', move); document.addEventListener('mouseup', stop);
+      document.addEventListener('touchmove', move); document.addEventListener('touchend', stop);
+    };
+    const splitKey = (e) => {
+      if (e.key === 'ArrowLeft') setSplit(split - 2);
+      else if (e.key === 'ArrowRight') setSplit(split + 2);
+      else if (e.key === 'Home') setSplit(50);
+    };
+    return {
+      h: flag('h', '88'), w: flag('w', '124'), d: flag('d', '97'), scale: scale,
+      setH: setDim('h'), setW: setDim('w'), setD: setDim('d'), setScale: setScale,
+      scaleText: 'H ' + flag('h', '88') + ' · W ' + flag('w', '124') + ' · D ' + flag('d', '97') + ' mm',
+      aspect: aspect, toggleAspect: () => this.setState({ aspect: !aspect }),
+      setupOpen: setupOpen, setupExp: setupOpen ? 'true' : 'false',
+      toggleSetup: () => this.setState({ setupOpen: !setupOpen, newOpen: false }),
+      g3: split, g2: 100 - split, dragStart: dragStart, splitKey: splitKey,
+      exportOpen: exportOpen, toggleExport: () => this.setState({ exportOpen: !exportOpen, setupOpen: false, newOpen: false }),
+      exportCta: (formats.find((f) => f[0] === fmt) || formats[0])[4],
+      formats: formats.map(([key, type, title, note]) => ({
+        id: type, title: title, note: note, on: key === fmt,
+        border: key === fmt ? '#2447D8' : '#DCDFDA', bg: key === fmt ? '#E8ECFB' : '#FFFFFF',
+        pick: () => this.setState({ fmt: key })
+      })),
+      // in the mock three pictures cross-fade along the timeline: folded model, parts half unfolded, flat pages
+      t: t, tText: t + '%', setT: (e) => this.setState({ t: Number(e.target.value) }),
+      o1: clamp01(1 - t / 35), o2: t < 35 ? clamp01(t / 35) : clamp01(1 - (t - 70) / 30), o3: clamp01((t - 70) / 30),
+      stageLabel: 'Unfolding preview at ' + t + ' percent, between the folded model and the flat pattern',
+      previewDisplay: playOpen ? 'block' : 'none', normalDisplay: playOpen ? 'none' : 'block',
+      previewTagDisplay: playOpen ? 'inline-block' : 'none',
+      barDisplay: playOpen ? 'flex' : 'none', playBtnDisplay: playOpen ? 'none' : 'inline-flex',
+      playLabel: playing ? 'Pause' : 'Play', playIconDisplay: playing ? 'none' : 'block', pauseIconDisplay: playing ? 'block' : 'none',
+      openPreview: () => { this.setState({ playOpen: true, t: 0, playing: true }); startTimer(); },
+      togglePlay: () => {
+        if (playing) { stopTimer(); this.setState({ playing: false }); }
+        else { this.setState({ t: t >= 100 ? 0 : t, playing: true }); startTimer(); }
+      },
+      closePreview: () => { stopTimer(); this.setState({ playOpen: false, playing: false }); },
+      sheetsDisplay: edgeOn ? 'none' : 'flex', edgeStageDisplay: edgeOn ? 'flex' : 'none',
+      joinDisplay: joining ? 'block' : 'none', splitDisplay: splitting ? 'block' : 'none',
+      edgePressed: edgeOn ? 'true' : 'false',
+      tree: tree, treeDisplay: modelTree ? 'block' : 'none', selDisplay: modelTree ? 'none' : 'block', fName: nameOf('F', 'Mittelbau'),
+      toggleEdge: () => this.setState({ edgeMode: edgeOn ? 'off' : edgeLast, edgeLast: edgeLast }),
+      // mock only: a click on the close-up shows the other hover case
+      edgeSwap: () => this.setState({ edgeMode: joining ? 'split' : 'join', edgeLast: joining ? 'split' : 'join' }),
+      edgeOff: () => this.setState({ edgeMode: 'off' }),
+      selPressed: edgeOn ? 'false' : 'true',
+      zoomText: edgeOn ? '240%' : '62%', zoomLabel: 'Zoom, ' + (edgeOn ? '240' : '62') + ' percent',
+      panelDisplay: panelOpen ? 'flex' : 'none', showPanelDisplay: panelOpen ? 'none' : 'inline-flex',
+      togglePanel: () => this.setState({ panelOpen: !panelOpen }),
+      name: name, setName: (e) => this.setState({ name: e.target.value }), nameW: 'calc(' + Math.max(4, name.length) + 'ch + 18px)',
+      newOpen: newOpen, newExp: newOpen ? 'true' : 'false',
+      toggleNew: () => this.setState({ newOpen: !newOpen, setupOpen: false }),
+      tex3d: flag('tex3d', true), toggleTex3d: () => this.setState({ tex3d: !flag('tex3d', true) }),
+      names3d: flag('names3d', false), toggleNames3d: () => this.setState({ names3d: !flag('names3d', false) }),
+      thr: flag('thr', '175'), setThr: (e) => this.setState({ thr: e.target.value }),
+      opts: rows([['flaps', 'Flaps'], ['edge', 'Edge IDs'], ['part', 'Part names'], ['page', 'Page numbers'], ['angle', 'Fold angles'], ['tex', 'Texture and colour']]),
+      more: rows([['merge', 'Merge adjacent flaps'], ['bleed', 'Bleed beyond outline'], ['emph', 'Emphasise fold lines'], ['overlap', 'Warn about overlapping parts'], ['snap', 'Snap to grid'], ['auto', 'Unfold again after edits'], ['flat', 'Hide nearly flat fold lines']])
+    };
+  }
+}
+</script>
+</body>
+</html>

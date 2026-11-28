@@ -1,0 +1,248 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 880,
+      "title": "2 Unfold – editor, part F selected",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Start.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 860,
+      "title": "1 Import – model loaded, size step",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Export.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 880,
+      "title": "3 Export – modal over 2 Unfold",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "UnfoldPreview.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 880,
+      "title": "2b Unfold – unfolding preview open",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "JoinMode.dc.html",
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 880,
+      "title": "2c Unfold – Edges tool, hovering an open edge (join)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "SplitMode.dc.html",
+      "x": 7600,
+      "y": 0,
+      "w": 1440,
+      "h": 880,
+      "title": "2d Unfold – Edges tool, hovering a fold line (split)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ModelTree.dc.html",
+      "x": 9120,
+      "y": 0,
+      "w": 1440,
+      "h": 880,
+      "title": "2e Unfold – OPTION: model tree instead of “Selected part”",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "title",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Paper Craft – web app design study",
+      "kind": "title1"
+    },
+    {
+      "id": "about",
+      "x": 0,
+      "y": 1080,
+      "w": 460,
+      "text": "READ ME FIRST\nPaper Craft is a browser app that turns a 3D model into a printable paper pattern. It runs without a backend: nothing is stored, and work is kept by downloading a project file.\nFrames: 1 Import, 2 Unfold (the editor), 3 Export (a modal over 2, not a page of its own). 2b, 2c and 2d show further states of 2: unfolding preview, Edges tool joining, Edges tool splitting. 2e is a design option, not decided: a model tree instead of “Selected part”.\nNote colours: blue = general, grey = prototype limits, purple = decided behaviour, orange = open questions.\nOrigin: an independent concept based on the desktop tool Pepakura Designer. It is not that vendor's product.",
+      "fill": "blue"
+    },
+    {
+      "id": "ideas",
+      "x": 980,
+      "y": 1080,
+      "w": 460,
+      "text": "UI RULES\nOne primary (blue) button per screen.\nBlue = action. Orange = the selected part.\nControl height 44 px. Tool buttons 44 × 44 px, icon only; the name shows as a tooltip on hover and on keyboard focus.\nType sizes 12 / 14 / 16 / 20 / 28. One typeface: Inter. Numbers use tabular figures.\nIcons 16 or 20 px, 1.6 px stroke. One tint for selected states: #E8ECFB.\nCorner radii 6 / 8 / 12. One round button: the GitHub link.\nText contrast at least 4.5:1; every control has a visible focus ring.\nRarely used settings sit under “More options”.",
+      "fill": "blue"
+    },
+    {
+      "id": "dev-selection",
+      "x": 2010,
+      "y": 1080,
+      "w": 460,
+      "text": "2 UNFOLD – DECIDED: LINKED SELECTION\nSelecting a part in 2D selects it in 3D, and the other way round.\nIn 2D the part gets an orange outline, a name label and the transform widget.\nIn 3D the part gets a name label and its mesh edges change to red. The mock shows only the label; the edge colour is not drawn.\nThe top section of the side panel shows the selected part.",
+      "fill": "purple"
+    },
+    {
+      "id": "dev-transform",
+      "x": 2500,
+      "y": 1080,
+      "w": 460,
+      "text": "2 UNFOLD – DECIDED: TRANSFORM AND EDGES\nDrag a selected part to move it. Dropping it on another page moves it to that page.\nDrag the ring to rotate in 45° steps, in both directions. Holding Shift rotates freely.\nSelect tool, hovering an edge: the edge is highlighted and an arrow points to the edge it will be glued to. This is information only; a click does not change the edge. Not drawn for Select in the mock; frame 2c shows the same highlight and arrow.\nChanging edges is a separate feature: the “Edges” tool in the bottom bar joins and splits; see frames 2c and 2d. It works on any part and needs no selection. There is no flap editing in this version; the “Flaps” switch only shows or hides all flaps.\nNone of this is written on the screen.",
+      "fill": "purple"
+    },
+    {
+      "id": "limits",
+      "x": 490,
+      "y": 1080,
+      "w": 460,
+      "text": "PROTOTYPE LIMITS\nThe 3D view and the pattern pages are pictures cut from desktop screenshots, not live renders.\nWorks in Play: size fields, switches, header menus, export modal, divider, side panel, unfolding preview bar, the Select and Edges tools, tool tooltips.\nDoes not work: selecting, dragging, the other tools, downloads.\nHidden states open with Tweaks on a frame. Import: loaded. Unfold: setupOpen (Size and paper), newOpen (New model confirm), exportOpen (export modal), panelOpen (side panel), playOpen (unfolding preview), edgeMode (Edges tool active, join or split case), modelTree and renaming (design option 2e).\nSource files: Start = 1 Import, Main = 2 Unfold, Export = 2 Unfold with the modal open, UnfoldPreview, JoinMode, SplitMode and ModelTree = 2 Unfold in those states.",
+      "fill": "gray"
+    },
+    {
+      "id": "import-decided",
+      "x": 0,
+      "y": 1740,
+      "w": 460,
+      "text": "1 IMPORT – DECIDED\nTwo states: empty (drop zone) and model loaded (shown). “New model” in the header returns to empty, with no confirm.\nProject name: pre-filled from the file name; editable in the row and in the header. The header shows it only while a model is loaded.\nSize: height, width, depth in mm. With “Keep aspect ratio” on, changing one value updates the others and the scale. Scale = mm per unit in the file.\nPaper is chosen here. Size and paper can be changed later in the editor.\nThe preview shows the bounding box with live dimensions.",
+      "fill": "purple"
+    },
+    {
+      "id": "import-questions",
+      "x": 490,
+      "y": 1740,
+      "w": 460,
+      "text": "1 IMPORT – OPEN QUESTIONS\n• Which size is pre-filled when a model loads? The mock shows 88 mm height; the rule is not defined.\n• How do textures come with the model: separate files, a zip?\n• Is PDO, the original tool's project format, really read? Or does Paper Craft get its own format?\n• Which sample model ships?\n• With “Keep aspect ratio” off, what does the scale field show?\n• Loading and error states for large or broken files are not designed.",
+      "fill": "orange"
+    },
+    {
+      "id": "project-questions",
+      "x": 980,
+      "y": 1740,
+      "w": 460,
+      "text": "PROJECT – OPEN QUESTIONS\n• Repository address: the round GitHub button (bottom right of every screen) links nowhere yet. Its icon is a generic placeholder; put GitHub's official mark there in the build.\n• Licence.\n• Is the name “Paper Craft” free to use?\n• Interface languages.\n• Minimum browser and WebGL support; largest model size.\n• Warn before leaving the page with work that was not downloaded?\n• Keep or drop the “Concept” tag in the header.",
+      "fill": "orange"
+    },
+    {
+      "id": "unfold-layout",
+      "x": 1520,
+      "y": 1080,
+      "w": 460,
+      "text": "2 UNFOLD – DECIDED: LAYOUT\n3D preview and 2D pattern start 50/50. The divider drags between 30 and 70 %; arrow keys move it by 2 %, Home resets.\n3D is a preview only: Play unfolding, Texture, Part names. All editing happens in 2D.\nSide panel sections, top to bottom, all with the same header: Selected part, Visibility, More options (collapsed by default).\nSide panel: visible by default. Its X hides it; the icon at the top right of the 2D pane shows it again.\nThe editor fills the window and does not scroll as a page. Only the side panel scrolls; its footer stays pinned.\nBottom bar, icons only: Select (active by default), Edges (join or split), Measure, Note (text that prints) | Undo, Redo | Arrange, Zoom (shows the percent). Edges is the only tool that changes the pattern.\n“New model” and “Size and paper” open from the header.",
+      "fill": "purple"
+    },
+    {
+      "id": "unfold-questions-edit",
+      "x": 1520,
+      "y": 1740,
+      "w": 460,
+      "text": "2 UNFOLD – OPEN QUESTIONS: EDITING\n• “Unfold again” in the header: keep it, or replace it with a “Reset pattern” under More options? Not decided.\n• Moving and rotating without dragging. Proposal: arrow keys nudge, R and Shift+R rotate by 45°.\n• Side panel when nothing is selected: the empty “Selected part” section is not drawn. The other sections stay as they are.\n• Can several parts be selected at once?\n• Does “Arrange” move parts the user placed by hand?\n• Measure and Note: the interaction is not designed.\n• 3D highlight is red, 2D selection is orange. Intended?",
+      "fill": "orange"
+    },
+    {
+      "id": "unfold-questions-view",
+      "x": 2010,
+      "y": 1740,
+      "w": 460,
+      "text": "2 UNFOLD – OPEN QUESTIONS: VIEW AND SETTINGS\n• Zoom button: what does it open (fit, 100 %, steps)?\n• Tool names show only on hover or keyboard focus. Touch screens: long press? Shortcut keys are not defined; if added, show them in the tooltip.\n• “Play unfolding”: see frame 2b and its notes.\n• Texture and Part names exist for 3D and again under “Visibility”. Independent settings?\n• More options: confirm each switch and its default. “Threshold” belongs to “Hide nearly flat fold lines”.\n• After a change of size or paper, are pages re-arranged automatically?\n• How are pages added or removed? The mock shows a fixed 2.",
+      "fill": "orange"
+    },
+    {
+      "id": "export-decided",
+      "x": 3040,
+      "y": 1080,
+      "w": 460,
+      "text": "3 EXPORT – DECIDED\nExport is a modal over the editor, opened by “Export” in the header. This frame is 2 Unfold with the modal open.\nOptions: Print at home (PDF), Assembly guide (PDF), CNC machine (DXF, for a laser or knife cutter), Vector drawing (SVG), Project file.\nOne download button; its label follows the chosen option.\nNo paper or line-style settings here: the export uses the pattern as shown in the editor.\nThe project file is the only way to keep work.",
+      "fill": "purple"
+    },
+    {
+      "id": "export-questions",
+      "x": 3530,
+      "y": 1080,
+      "w": 460,
+      "text": "3 EXPORT – OPEN QUESTIONS\n• Assembly guide: content and layout are not defined.\n• DXF: separate layers for cut and fold lines? Units? One file, or one per page?\n• SVG: one file per page?\n• Project file: own format and extension, or PDO?\n• Are file names taken from the project name?\n• Line styles (cut, mountain, valley) are fixed for now. Confirm.\n• Flaps, edge IDs and names in the export follow “Visibility”. Confirm.",
+      "fill": "orange"
+    },
+    {
+      "id": "unfold-preview-proposed",
+      "x": 4560,
+      "y": 1080,
+      "w": 460,
+      "text": "2b UNFOLDING PREVIEW – PROPOSED\n“Play unfolding” in the 3D pane starts the preview at the folded model and plays to the flat pattern.\nWhile the preview is open, a playback bar replaces the button: one button for play and pause, a timeline to drag from Folded to Flat, the position in percent, and an X that closes the preview.\nClosing returns to the normal 3D view. At the end the preview stops; play then starts again from the beginning.\nThe preview changes nothing in the pattern. The 2D pane and the side panel stay usable.\nMock: three pictures cross-fade along the timeline. There is no real animation.",
+      "fill": "purple"
+    },
+    {
+      "id": "unfold-preview-questions",
+      "x": 5050,
+      "y": 1080,
+      "w": 460,
+      "text": "2b UNFOLDING PREVIEW – OPEN QUESTIONS\n• How long does a full run take? The mock takes about 8 seconds.\n• Is a speed control needed, as in the original tool?\n• Does the preview show all parts, or only the selected part when one is selected?\n• Do Texture and Part names apply during the preview?\n• Should the 2D pattern react, for example by highlighting the part that is unfolding?\n• Keyboard: Space for play and pause, arrow keys to step, Esc to close?\n• Stop at the end, or loop?",
+      "fill": "orange"
+    },
+    {
+      "id": "join-decided",
+      "x": 6080,
+      "y": 1080,
+      "w": 460,
+      "text": "2c EDGES TOOL – JOIN (DECIDED)\nTwo features: Select shows which edges belong together, Edges changes them. Join and split are one tool in the 2D bottom bar. What a click does depends on the edge under the pointer: an open edge joins, a fold line splits (frame 2d).\nJoin attaches two unfolded parts along an edge of the user's choice. It overrides the result of the automatic unfold.\nHovering an open edge shows the same highlight and arrow as the Select tool: the edge and the edge it will be glued to. The difference is the click: here it joins the two parts into one, as the user prefers. (The picture outlines both whole parts, as the desktop tool does.)\nAny open edge of any part can be picked; no part has to be selected.\nThe tool stays active until another tool is chosen. There is no banner and no Done button.\nFew users need this; it is for very complex models.",
+      "fill": "purple"
+    },
+    {
+      "id": "edge-questions",
+      "x": 6570,
+      "y": 1080,
+      "w": 460,
+      "text": "2c / 2d EDGES TOOL – OPEN QUESTIONS\n• After a join, which of the two parts moves? What if the result overlaps another part or no longer fits the page?\n• After a split, which of the two new edges gets the glue flap?\n• Name: the tooltip says “Join or split edges”, the notes say “Edges”. Confirm.\n• Does the selection stay while the tool is active? The mock keeps it.\n• Colours: the mock shows the original tool's red and green, which some users cannot tell apart. Proposal: orange outline, dark arrow.\n• Esc to return to Select?",
+      "fill": "orange"
+    },
+    {
+      "id": "split-decided",
+      "x": 7600,
+      "y": 1080,
+      "w": 460,
+      "text": "2d EDGES TOOL – SPLIT (DECIDED)\nSame tool as in 2c. Split cuts one unfolded part in two along an edge of the user's choice.\nHovering a fold line inside a part highlights that line, without an arrow. A click cuts the part there, and the two pieces become separate parts.\nAny fold line of any part can be picked; no part has to be selected.\nFew users need this; it is for very complex models.\nMock: the picture and the highlight are drawn; nothing is cut. In Play, a click on the close-up switches between the join and the split case.",
+      "fill": "purple"
+    },
+    {
+      "id": "tree-option",
+      "x": 9120,
+      "y": 1080,
+      "w": 460,
+      "text": "2e MODEL TREE – OPTION, NOT DECIDED\nAn alternative to the “Selected part” section of the side panel. Frames 2 to 2d keep the original.\nThe tree has two levels. Level 1: the components of the uploaded 3D file (its groups or sub-assemblies). Level 2: the parts the unfold made of each component, with letter and page.\nOnly the component that holds the selected part is open at first, so Visibility stays in view.\nThe selected part is the orange row. Tree, 2D and 3D share one selection.\nRename: the pencil at the end of a row (shown on hover and on the selected row), or a double-click on the name. Enter or the tick finishes. Both levels can be renamed. A part name also appears in the labels and on the printed pattern.\nRows are 36 px high, below the 44 px used elsewhere, to keep the tree compact.\nMock: the Tweak “modelTree” shows the tree on any Unfold frame, “renaming” shows a row being renamed. Expand, collapse and rename work in Play; rows cannot be selected. Component and part names are invented.",
+      "fill": "purple"
+    },
+    {
+      "id": "tree-questions",
+      "x": 9610,
+      "y": 1080,
+      "w": 460,
+      "text": "2e MODEL TREE – OPEN QUESTIONS\n• Tree or the original “Selected part” section? With the tree, the side panel no longer names the selected part while its component is collapsed.\n• A part joined across two components (Edges tool): under which component is it listed?\n• Files without components, or with nested ones: one level, or the full depth?\n• Does a click on a component select all its parts in 2D and 3D?\n• A second grouping “by page” (Page 1, Page 2 and their parts)?\n• Default part names: letter only, or component name plus a number?\n• Is a renamed component saved in the project file only, or also used anywhere else?\n• Keyboard as in a standard tree: arrow keys to move and open, F2 to rename.",
+      "fill": "orange"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

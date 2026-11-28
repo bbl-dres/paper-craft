@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts and styles may run. The one outside source is the Inter font from Google Fonts. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paper Craft</title>
+<meta name="description" content="Turn a 3D model into a printable paper pattern, in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%2315181B' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M20 5l13 7v15l-13 8-13-8V12z'/%3E%3Cpath d='M7 12l13 7 13-7M20 19v16'/%3E%3C/svg%3E">
+<!-- The Inter typeface is added by js/app.js once the app runs, so that a slow font server cannot hold up the page. -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/styles.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body data-screen="import">
+<div class="app">
+
+<!-- Header: shared by both screens -->
+<header class="header">
+  <div class="brand">
+    <span class="brand__name">Paper Craft</span>
+    <span class="tag tag--plain">Prototype</span>
+  </div>
+  <div class="header__name" id="name-block" hidden>
+    <input class="title-input" id="header-name" aria-label="Project name" data-tip="Project name. Click to change it." autocomplete="off" spellcheck="false">
+  </div>
+  <!-- on a small screen one pane shows at a time; this chooses which. The style sheet does the rest. -->
+  <div class="viewswitch" role="radiogroup" aria-label="Show" data-editor-only>
+    <label><input class="vh" type="radio" name="pane" id="view-2d" checked><span>Pattern</span></label>
+    <label><input class="vh" type="radio" name="pane" id="view-3d"><span>3D model</span></label>
+  </div>
+  <!-- on a narrow screen the buttons show their icons only; the labels stay for screen readers, and the hover text says what each does -->
+  <div class="header__actions">
+    <button class="btn" id="btn-new" type="button" data-tip="Close this pattern and start with another model." hidden>
+      <svg class="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span class="btn__label">New model</span>
+    </button>
+    <button class="btn" id="btn-setup" type="button" data-tip="Change the size of the model, its scale or the paper." aria-haspopup="dialog" data-editor-only>
+      <svg class="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h6M13 5h1M2 11h1M8 11h6"/><circle cx="10.5" cy="5" r="2"/><circle cx="5.5" cy="11" r="2"/></svg><span class="btn__label">Size and paper</span>
+    </button>
+    <button class="btn" id="btn-reunfold" type="button" data-tip="Unfold the model again, back to the automatic pattern." aria-haspopup="dialog" data-editor-only>
+      <svg class="icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 9a5.5 5.5 0 1 1 1.6 5M4.5 15v-3.5H8"/></svg><span class="btn__label">Unfold again</span>
+    </button>
+    <button class="btn btn--primary" id="btn-export" type="button" data-tip="Download the pattern as PDF, DXF or SVG, or the project file." aria-haspopup="dialog" data-editor-only>
+      <svg class="icon btn__compact" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg><span class="btn__label">Export</span>
+    </button>
+  </div>
+</header>
+
+<!-- Screen 1: Import -->
+<main class="import" id="screen-import">
+  <div class="import__inner">
+    <div>
+      <h1 id="title-import" tabindex="-1">Turn a 3D model into a paper pattern</h1>
+      <p class="lead">Open a model, set its size, and get flat parts to print, cut, fold and glue.</p>
+    </div>
+    <p class="error" id="import-error" role="alert" hidden></p>
+
+    <!-- empty: nothing loaded yet -->
+    <div class="dropzone" id="dropzone">
+      <svg class="icon" width="48" height="48" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l13 7v15l-13 8-13-8V12z"/><path d="M7 12l13 7 13-7M20 19v16" stroke-dasharray="3 3"/></svg>
+      <h2>Open a 3D model</h2>
+      <p>Drop an OBJ, STL or Paper Craft project file here, or open one.</p>
+      <div class="dropzone__actions">
+        <button class="btn btn--primary" id="btn-browse" type="button">Open a file</button>
+        <button class="btn" id="btn-sample" type="button">Open the sample model</button>
+      </div>
+      <input type="file" id="file-input" accept=".obj,.stl,.json" hidden>
+    </div>
+
+    <!-- loaded: name, size and paper -->
+    <div class="loaded" id="import-loaded" hidden>
+      <div class="card namecard">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>
+        <label class="namecard__field">
+          <span class="label">Project name</span>
+          <input class="field field--name" id="import-name" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <section class="card sizecard" aria-labelledby="t-size">
+        <div class="sizecard__preview stage">
+          <canvas id="canvas-import" tabindex="0" role="application" aria-label="The model in its bounding box, with height, width and depth marked" aria-describedby="keys-3d"></canvas>
+          <div class="stage__labels" id="labels-import"></div>
+        </div>
+        <div class="sizecard__form">
+          <h2 id="t-size">How big should the finished model be?</h2>
+          <div id="size-form-import"></div>
+          <div class="sizecard__foot">
+            <span class="hint">Size and paper can be changed later.</span>
+            <p class="error" id="unfold-error" role="alert" hidden></p>
+            <button class="btn btn--primary" id="btn-unfold" type="button">Unfold model<svg class="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- Screen 2: Unfold (the editor) -->
+<main class="editor" id="screen-unfold" hidden>
+  <h1 class="vh" id="title-unfold" tabindex="-1">Unfold – edit the pattern</h1>
+
+  <section class="pane pane--3d" aria-labelledby="t-model">
+    <div class="pane__head">
+      <h2 id="t-model">3D model</h2>
+      <span class="tag tag--dark" id="preview-tag" hidden>Unfolding preview</span>
+    </div>
+    <div class="stage">
+      <canvas id="canvas-3d" tabindex="0" role="application" aria-label="3D model, with its cut edges in blue" aria-describedby="keys-3d keys-3d-pick"></canvas>
+      <div class="stage__labels" id="labels-3d"></div>
+    </div>
+    <div class="pane__play">
+      <div class="playbar" id="playbar" role="group" aria-label="Unfolding preview" hidden>
+        <button class="btn btn--dark btn--icon" id="btn-playpause" type="button" aria-label="Pause">
+          <svg class="icon icon--fill" id="ico-play" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z"/></svg>
+          <svg class="icon icon--fill" id="ico-pause" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>
+        </button>
+        <span class="hint">Folded</span>
+        <input type="range" id="play-range" min="0" max="100" value="0" aria-label="Unfolding progress, from folded to flat">
+        <span class="hint">Flat</span>
+        <span class="playbar__pos num" id="play-pos">0%</span>
+        <button class="btn btn--icon btn--ghost" id="btn-close-preview" type="button" aria-label="Close preview">
+          <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+      <button class="btn" id="btn-play" type="button">
+        <svg class="icon icon--fill" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z"/></svg>Play unfolding
+      </button>
+    </div>
+    <div class="pane__foot">
+      <!-- part names and part colours belong to both panes: their switches are in the side panel -->
+      <label class="switch" data-tip="The box around the model, with its height, width and depth."><input type="checkbox" data-view="box3d"><span>Dimensions</span></label>
+    </div>
+  </section>
+
+  <div class="divider" id="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="70" aria-valuenow="50" aria-label="Width of the 3D model pane, in per cent" data-tip="Drag, or use the left and right arrow keys, to make one pane wider and the other narrower. Home resets.">
+    <span class="divider__grip" aria-hidden="true"><svg class="icon" width="8" height="18" viewBox="0 0 8 18"><path d="M2 2v14M6 2v14"/></svg></span>
+  </div>
+
+  <section class="pane pane--2d" aria-labelledby="t-pattern">
+    <div class="pane__head"><h2 id="t-pattern">Pattern</h2></div>
+    <button class="btn btn--icon pane__panelbtn" id="btn-show-panel" type="button" aria-label="Show side panel" aria-controls="panel" aria-expanded="true" hidden>
+      <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M12.5 4v12"/></svg>
+    </button>
+    <div class="stage">
+      <svg class="pattern" id="pattern" role="group" aria-label="Pattern" aria-describedby="keys-2d"></svg>
+      <div class="stage__labels" id="labels-2d"></div>
+      <div class="toolbar" role="toolbar" aria-label="Pattern tools">
+        <button class="tool" type="button" data-tool="select" aria-label="Select" data-tip="Select a part. Drag it to move it, drag its ring to turn it; the arrow keys and R do the same." aria-pressed="true"><svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l11 6-5 1.5L9 16z"/></svg></button>
+        <button class="tool" type="button" data-tool="edges" aria-label="Join or split parts" data-tip="Join or split parts: click a cut edge to join, a fold line to split." aria-pressed="false"><svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17L8.5 9L14.5 3a1.77 1.77 0 0 1 2.5 2.5L11 11.5z"/><path d="M8.5 9l2.5 2.5"/></svg></button>
+        <button class="tool tool--later" type="button" aria-label="Measure, not in this prototype" aria-disabled="true"><svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13L13 3l4 4L7 17zM7 9l2 2M10 6l2 2"/></svg></button>
+        <button class="tool tool--later" type="button" aria-label="Note, not in this prototype" aria-disabled="true"><svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5h10M10 5v10"/></svg></button>
+        <span class="toolbar__sep" aria-hidden="true"></span>
+        <button class="tool" type="button" id="btn-undo" aria-label="Undo" aria-keyshortcuts="Control+Z" aria-disabled="true"><svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L3.5 8.5 7 12M4 8.5h7.5a4 4 0 0 1 0 8H9"/></svg></button>
+        <button class="tool" type="button" id="btn-redo" aria-label="Redo" aria-keyshortcuts="Control+Y Control+Shift+Z" aria-disabled="true"><svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 5l3.5 3.5L13 12M16 8.5H8.5a4 4 0 0 0 0 8H11"/></svg></button>
+        <span class="toolbar__sep" aria-hidden="true"></span>
+        <button class="tool" type="button" id="btn-arrange" aria-label="Arrange all parts again"><svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"/></svg></button>
+        <button class="tool tool--wide" type="button" id="btn-zoom" aria-label="100%, zoom to fit" aria-keyshortcuts="0"><span class="num" id="zoom-text">100%</span></button>
+      </div>
+      <!-- zoom by buttons: shown where a screen is touched, for those who cannot pinch -->
+      <div class="zoombar" role="group" aria-label="Zoom">
+        <button class="tool" type="button" id="btn-zoom-in" aria-label="Zoom in" aria-keyshortcuts="+"><svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+        <button class="tool" type="button" id="btn-zoom-out" aria-label="Zoom out" aria-keyshortcuts="-"><svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+      </div>
+    </div>
+    <!-- the lines of the legend are drawn as the lines of the pattern are: same classes -->
+    <div class="legend">
+      <span data-tip="Cut along this line."><svg width="28" height="6" aria-hidden="true"><path class="pt-cut" d="M0 3h28"/></svg>Cut</span>
+      <!-- the small peak and the small V show which way a fold goes, where nothing can be hovered -->
+      <span data-tip="Fold away from you, so that the crease points up like a roof."><svg width="28" height="6" aria-hidden="true"><path class="pt-mountain" d="M0 3h28"/></svg>Mountain fold<svg class="icon" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 7.5l3.5-5 3.5 5"/></svg><span class="vh">: fold away from you</span></span>
+      <span data-tip="Fold towards you, so that the crease points down like a V."><svg width="28" height="6" aria-hidden="true"><path class="pt-valley" d="M0 3h28"/></svg>Valley fold<svg class="icon" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 2.5l3.5 5 3.5-5"/></svg><span class="vh">: fold towards you</span></span>
+      <!-- shown by view2d.js while the pattern has such lines -->
+      <span id="legend-guide" data-tip="Where a flap begins on a flat area. Do not fold here." hidden><svg width="28" height="6" aria-hidden="true"><path class="pt-guide" d="M0 3h28"/></svg>Guide line<span class="vh">: do not fold</span></span>
+      <!-- shown by the style sheet while "Fold angles" is on: the numbers alone do not say which angle is meant -->
+      <span class="legend__angles">Angles: between the two faces, 180° is flat</span>
+    </div>
+    <!-- which part is selected, for screen readers: a pick in the 3D pane moves no focus that would say so -->
+    <p class="vh" id="sel-live" aria-live="polite"></p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Side panel">
+    <div class="panel__scroll">
+      <!-- The panel holds settings only: switches. What a switch does is its hover text; one with more to set carries a button that opens a dialog. -->
+      <section class="panel__sec">
+        <div class="panel__head">
+          <h2 class="section-title" data-tip="What the pattern shows. The export shows the same, except the part colours.">Visibility</h2>
+          <button class="btn btn--icon btn--ghost" id="btn-hide-panel" type="button" aria-label="Hide side panel">
+            <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+          </button>
+        </div>
+        <!-- first what both panes show, then what belongs to the pattern alone -->
+        <label class="switch" data-tip="The letter of each part and its name, in the pattern, on the model and in the export."><input type="checkbox" data-view="partNames"><span>Part names</span></label>
+        <label class="switch" data-tip="A colour of its own for each part, in the pattern and on the model. On screen only: not exported."><input type="checkbox" data-view="colors"><span>Part colours</span></label>
+        <label class="switch" data-tip="Not in this prototype."><input type="checkbox" disabled><span>Textures</span></label>
+        <label class="switch" data-tip="Strips along cut edges for gluing to the neighbouring part, up to 5 mm wide. Off: none in the export either."><input type="checkbox" data-view="flaps"><span>Glue flaps</span></label>
+        <div class="setting">
+          <label class="switch" data-tip="The same number on the two edges that are glued together."><input type="checkbox" data-view="edgeIds"><span>Edge numbers</span></label>
+          <button class="btn btn--icon btn--ghost" type="button" data-dialog="dlg-edge-ids" aria-haspopup="dialog" aria-label="Settings for edge numbers">
+            <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h6M15 6h2M3 14h2M11 14h6"/><circle cx="12" cy="6" r="2.4"/><circle cx="8" cy="14" r="2.4"/></svg>
+          </button>
+        </div>
+        <label class="switch" data-tip="Page 1 of 3, and so on, in the corner of each page."><input type="checkbox" data-view="pageNumbers"><span>Page numbers</span></label>
+        <label class="switch" data-tip="The angle between the two faces at each fold: 180° is flat, 90° is a box corner."><input type="checkbox" data-view="foldAngles"><span>Fold angles</span></label>
+        <div class="setting">
+          <label class="switch" data-tip="Leaves out the lines of folds that stay almost flat."><input type="checkbox" data-view="hideFlat"><span>Hide nearly flat fold lines</span></label>
+          <button class="btn btn--icon btn--ghost" type="button" data-dialog="dlg-flat" aria-haspopup="dialog" aria-label="Settings for nearly flat fold lines">
+            <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h6M15 6h2M3 14h2M11 14h6"/><circle cx="12" cy="6" r="2.4"/><circle cx="8" cy="14" r="2.4"/></svg>
+          </button>
+        </div>
+      </section>
+      <!-- Arrange: a change arranges the pattern again at once, as one step that can be undone -->
+      <section class="panel__sec">
+        <div class="panel__head"><h2 class="section-title">Arrange</h2></div>
+        <div class="setting">
+          <label class="switch" data-tip="Fits the parts into each other's free space, so that they take fewer pages. May turn them by 90°; keeps the gap. Off: in rows."><input type="checkbox" id="arrange-tight"><span>Pack parts closely</span></label>
+          <button class="btn btn--icon btn--ghost" type="button" data-dialog="dlg-arrange" aria-haspopup="dialog" aria-label="Settings for arranging">
+            <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h6M15 6h2M3 14h2M11 14h6"/><circle cx="12" cy="6" r="2.4"/><circle cx="8" cy="14" r="2.4"/></svg>
+          </button>
+        </div>
+      </section>
+    </div>
+    <div class="panel__foot" role="status">
+      <span id="foot-parts"></span>
+      <span id="foot-size" class="num"></span>
+      <span id="foot-flaps" hidden></span>
+      <span id="foot-warn" class="error" hidden></span>
+    </div>
+  </aside>
+</main>
+
+<!-- Dialogs, over a dimmed page: every button in the header opens one, and so does the settings button of a switch in the side panel. -->
+
+<dialog class="modal modal--confirm" id="dlg-new" aria-labelledby="t-new">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h2 id="t-new">Start a new model?</h2>
+      <button class="btn btn--icon btn--ghost" type="button" data-close-dialog aria-label="Close" aria-keyshortcuts="Escape">
+        <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
+    <p>This closes the pattern. Nothing is stored in the browser: to keep your work, <a href="#" id="link-save">download the project file</a> first.</p>
+    <div class="modal__foot">
+      <button class="btn" type="button" data-close-dialog autofocus>Cancel</button>
+      <button class="btn btn--dark" id="btn-fresh" type="button">New model</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal modal--confirm" id="dlg-reunfold" aria-labelledby="t-reunfold">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h2 id="t-reunfold">Unfold the model again?</h2>
+      <button class="btn btn--icon btn--ghost" type="button" data-close-dialog aria-label="Close" aria-keyshortcuts="Escape">
+        <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
+    <p>This returns to the automatic pattern. What you moved, turned, joined or split is lost. You can undo this.</p>
+    <div class="modal__foot">
+      <button class="btn" type="button" data-close-dialog autofocus>Cancel</button>
+      <button class="btn btn--dark" id="btn-reunfold-go" type="button">Unfold again</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal modal--wide" id="dlg-size" aria-labelledby="t-size-dlg">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h2 id="t-size-dlg">Size and paper</h2>
+      <button class="btn btn--icon btn--ghost" type="button" data-close-dialog aria-label="Close" aria-keyshortcuts="Escape">
+        <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
+    <div class="card sizecard">
+      <div class="sizecard__preview stage">
+        <canvas id="canvas-size" tabindex="0" role="application" aria-label="The model at the size entered, in its bounding box" aria-describedby="keys-3d"></canvas>
+        <div class="stage__labels" id="labels-size"></div>
+      </div>
+      <div class="sizecard__form">
+        <div id="size-form-dialog"></div>
+        <p class="hint">Apply arranges all parts again. New proportions also unfold the model again: joins and splits are lost. This cannot be undone.</p>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn" type="button" data-close-dialog>Cancel</button>
+      <button class="btn btn--primary" id="btn-size-apply" type="button">Apply</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Settings of a switch in the side panel. What is set here applies at once, as the switch itself does. -->
+<dialog class="modal modal--confirm" id="dlg-edge-ids" aria-labelledby="t-edge-ids">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h2 id="t-edge-ids">Edge numbers</h2>
+      <button class="btn btn--icon btn--ghost" type="button" data-close-dialog aria-label="Close" aria-keyshortcuts="Escape">
+        <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
+    <p>Two edges that are glued together carry the same number. Edges shorter than 6 mm carry none.</p>
+    <label class="switch"><input type="checkbox" data-view="edgeIdsOutside"><span>Keep numbers off the model<span class="hint switch__hint">Prints them on the flaps and on the waste paper beside the cuts instead.</span></span></label>
+    <div class="modal__foot">
+      <button class="btn btn--primary" type="button" data-close-dialog>Done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal modal--confirm" id="dlg-flat" aria-labelledby="t-flat">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h2 id="t-flat">Nearly flat fold lines</h2>
+      <button class="btn btn--icon btn--ghost" type="button" data-close-dialog aria-label="Close" aria-keyshortcuts="Escape">
+        <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
+    <p>A fold that stays almost flat needs no line.</p>
+    <label>
+      <span class="label">Hide fold lines at this angle or more</span>
+      <input class="field" id="threshold" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-describedby="threshold-hint">
+    </label>
+    <p class="hint" id="threshold-hint">In degrees, from 0 to 180: 180 is flat, 90 is the corner of a box. A hidden fold cannot be split.</p>
+    <div class="modal__foot">
+      <button class="btn btn--primary" type="button" data-close-dialog>Done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal modal--confirm" id="dlg-arrange" aria-labelledby="t-arrange">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h2 id="t-arrange">Arrange</h2>
+      <button class="btn btn--icon btn--ghost" type="button" data-close-dialog aria-label="Close" aria-keyshortcuts="Escape">
+        <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
+    <p>A change arranges all parts again.</p>
+    <label class="slider" for="arrange-gap">
+      <span class="slider__head"><span>Gap between parts</span><output class="num" id="arrange-gap-text" for="arrange-gap">5 mm</output></span>
+      <input type="range" id="arrange-gap" min="0" max="20" step="1" value="5" aria-describedby="arrange-gap-hint">
+    </label>
+    <p class="hint" id="arrange-gap-hint">Measured between the outlines, flaps included. About 5 mm to cut by hand, 1 to 2 mm for a cutting machine.</p>
+    <div class="modal__foot">
+      <button class="btn" type="button" id="arrange-reset">Reset</button>
+      <button class="btn btn--primary" type="button" data-close-dialog>Done</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Export -->
+<dialog class="modal" id="dlg-export" aria-labelledby="t-exp">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h2 id="t-exp">Export</h2>
+      <button class="btn btn--icon btn--ghost" type="button" data-close-dialog aria-label="Close" aria-keyshortcuts="Escape">
+        <svg class="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
+    <fieldset class="options">
+      <legend class="vh">Format</legend>
+      <label class="option"><input type="radio" name="fmt" value="pdf" data-cta="Download PDF" checked><span class="option__text"><span class="option__title">Print at home</span><span class="option__note">Print at 100%, not fitted to the page</span></span><span class="option__type">PDF</span></label>
+      <label class="option"><input type="radio" name="fmt" value="guide" disabled><span class="option__text"><span class="option__title">Assembly guide</span><span class="option__note">Not in this prototype</span></span><span class="option__type">PDF</span></label>
+      <label class="option"><input type="radio" name="fmt" value="dxf" data-cta="Download DXF"><span class="option__text"><span class="option__title">Cutting machine</span><span class="option__note">Lines only, for a laser cutter or cutting plotter</span></span><span class="option__type">DXF</span></label>
+      <label class="option"><input type="radio" name="fmt" value="svg" data-cta="Download SVG"><span class="option__text"><span class="option__title">Vector drawing</span><span class="option__note">For drawing tools, and cutters that read SVG</span></span><span class="option__type">SVG</span></label>
+      <label class="option"><input type="radio" name="fmt" value="project" data-cta="Download project file"><span class="option__text"><span class="option__title">Project file</span><span class="option__note">To open and continue later</span></span><span class="option__type">JSON</span></label>
+    </fieldset>
+    <p class="error" id="export-warn" hidden></p>
+    <p class="hint" id="export-note" hidden></p>
+    <div class="modal__foot">
+      <button class="btn" type="button" data-close-dialog>Cancel</button>
+      <button class="btn btn--primary" id="btn-download" type="button"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg><span id="download-text">Download PDF</span></button>
+    </div>
+  </div>
+</dialog>
+
+<!-- The one round button -->
+<a class="github" href="https://github.com/bbl-dres/paper-craft" target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub (opens in a new tab)" data-tip="Source code on GitHub">
+  <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+</a>
+
+<!-- Which keys do what, for screen readers: a canvas is named by what it shows and described by these -->
+<p id="keys-3d" hidden>Drag or use the arrow keys to turn the model. Pinch, scroll or use plus and minus to zoom.</p>
+<p id="keys-3d-pick" hidden>Click or tap a part to select it.</p>
+<p id="keys-2d" hidden>The arrow keys move the selected part by 1 mm, with Shift by 10 mm. R turns it by 45°, Shift and R the other way. Plus and minus zoom, 0 fits the pattern to the pane. Escape goes one step back.</p>
+
+<!-- Hover text: one tooltip for the whole app, placed by js/app.js beside the control it belongs to -->
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+</div>
+
+<!-- Size form: used on the Import screen and in the "Size and paper" dialog -->
+<template id="tpl-size">
+  <div class="sizeform">
+    <div class="sizeform__dims">
+      <label><span class="label">Height<span class="vh"> in millimetres</span></span><span class="unitfield"><input class="field" data-size="h" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span class="unit" aria-hidden="true">mm</span></span></label>
+      <label><span class="label">Width<span class="vh"> in millimetres</span></span><span class="unitfield"><input class="field" data-size="w" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span class="unit" aria-hidden="true">mm</span></span></label>
+      <label><span class="label">Depth<span class="vh"> in millimetres</span></span><span class="unitfield"><input class="field" data-size="d" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span class="unit" aria-hidden="true">mm</span></span></label>
+    </div>
+    <label class="switch" data-tip="Height, width and depth change together, so that the model keeps its shape."><input type="checkbox" data-size="aspect"><span>Keep proportions</span></label>
+    <p class="error" data-size="error" role="alert" hidden></p>
+    <div class="sizeform__scale">
+      <div class="label">Scale</div>
+      <label class="sizeform__scale-row">
+        <span>1 unit in the file =<span class="vh"> millimetres</span></span>
+        <span class="unitfield"><input class="field" data-size="scale" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span class="unit" aria-hidden="true">mm</span></span>
+      </label>
+      <p class="hint">A 3D file has no mm or cm: this one measures <span class="num" data-size="units"></span> units (height × width × depth).</p>
+    </div>
+    <div class="sizeform__paper">
+      <label data-tip="Parts keep 10 mm clear of the edge of the paper."><span class="label">Paper</span><select class="field" data-size="paper"></select></label>
+      <label data-size="orient-row"><span class="label">Orientation</span><select class="field" data-size="orient"><option value="p">Portrait</option><option value="l">Landscape</option></select></label>
+      <label data-size="pw-row" hidden><span class="label">Width<span class="vh"> of the paper in millimetres</span></span><span class="unitfield"><input class="field" data-size="pw" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span class="unit" aria-hidden="true">mm</span></span></label>
+      <label data-size="ph-row" hidden><span class="label">Height<span class="vh"> of the paper in millimetres</span></span><span class="unitfield"><input class="field" data-size="ph" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span class="unit" aria-hidden="true">mm</span></span></label>
+    </div>
+    <p class="error" data-size="paper-error" role="alert" hidden></p>
+  </div>
+</template>
+
+</body>
+</html>
