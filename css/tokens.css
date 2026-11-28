@@ -1,0 +1,100 @@
+/* Design tokens. Values come from the design study (docs/wireframes) and its "UI rules" note,
+   adjusted where the design review (docs/reviews/2026-11-28-design-review.md) measured too little contrast.
+   Nothing but custom properties lives here. styles.css and the JavaScript read them.
+   view3d.js reads the colours of the model from here and understands hex colours only. */
+
+:root {
+  /* Colour: text */
+  --c-ink: #15181B;        /* text, focus ring, dark buttons, tooltips, the lines of the pattern */
+  --c-ink-2: #3A4046;      /* strong secondary text, tool icons, numbers on the pattern */
+  --c-ink-3: #5B6168;      /* labels, hints, guide lines, text of what is switched off */
+  --c-on-dark: #FFFFFF;    /* text on blue, orange and dark */
+
+  /* Colour: lines */
+  --c-border: #7C838B;     /* edges of controls and of pages, icons that are switched off: 3:1 or more on every surface */
+  --c-line: #DCDFDA;       /* hairlines that only separate */
+
+  /* Colour: surfaces */
+  --c-surface: #FFFFFF;    /* cards, panels, bars */
+  --c-bg: #F3F4F1;         /* page background, hover on white, fields that are switched off */
+  --c-pane: #ECEEEA;       /* 3D and 2D pane, hover on a bar */
+
+  /* Colour: action. Blue means "this does something". On the 3D model it also marks the cut edges. */
+  --c-action: #2447D8;
+  --c-action-strong: #1A36A8; /* blue that is hovered; blue text on the tint */
+  --c-tint: #E8ECFB;       /* the one tint for what is chosen */
+
+  /* Colour: selection. Orange means "the selected part". */
+  --c-select: #C2410C;
+
+  /* Colour: status */
+  --c-ok: #1B7F4B;
+  --c-error: #B42318;
+  --c-scrim: rgba(21, 24, 27, 0.6);
+
+  /* Colour: pattern and model */
+  --c-paper: #FFFFFF;      /* pages and faces */
+  --c-flap: #E6E8E3;       /* glue flaps */
+  --c-model: #F6F4EE;      /* model faces in 3D */
+  --c-model-line: #3A4046; /* fold lines and bounding box in 3D: 3:1 or more on every face, lit, shaded or selected */
+  --c-page-shadow: rgba(21, 24, 27, 0.10); /* under the pages of the pattern; styles.css sizes the shadow so that it does not grow with the zoom */
+
+  /* Type: one typeface, five sizes */
+  --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-28: 28px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Space: steps of 4 px. Larger gaps are written as multiples of these. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+
+  /* Size */
+  --control-h: 44px;       /* buttons, fields, tool buttons: nothing that is pressed is smaller */
+  --check: 18px;           /* checkbox and radio button */
+  --bar-pad: 6px;          /* between the edge of a floating bar and the controls in it */
+  --bar-h: calc(var(--control-h) + 2 * var(--bar-pad));      /* tool bar, playback bar, an export option: 56 px */
+  --strip-h: calc(var(--control-h) + 2 * var(--sp-2) + 1px); /* header, and the strip under each pane, with its hairline: 61 px */
+  --panel-w: 320px;        /* side panel */
+  --content-w: 960px;      /* the column of the Import screen, and the widest dialog */
+  --icon-stroke: 1.6px;    /* on screen, whatever grid an icon is drawn on */
+
+  /* Radius */
+  --r-s: 6px;              /* tags, tooltips */
+  --r-m: 8px;              /* controls */
+  --r-l: 12px;             /* cards, bars, dialogs */
+
+  /* Shadow */
+  --sh-bar: 0 0 0 1px var(--c-line), 0 2px 6px rgba(21, 24, 27, 0.08);
+  --sh-panel: 0 0 0 1px var(--c-line), 0 12px 32px rgba(21, 24, 27, 0.22); /* the side panel where it lies over the panes */
+  --sh-modal: 0 24px 64px rgba(21, 24, 27, 0.35);
+  --sh-float: 0 2px 8px rgba(21, 24, 27, 0.25);
+
+  /* Layer */
+  --z-raised: 2;           /* controls that float over a pane */
+  --z-float: 5;            /* what lies over the panes: the side panel on a smaller screen, the round button */
+  --z-tip: 10;             /* the hover text: over everything */
+
+  /* Pattern lines (dash lengths in screen pixels) */
+  --dash-mountain: 5 3;
+  --dash-valley: 8 3 2 3;
+}
+
+/* Breakpoints. Custom properties do not work in @media, so styles.css writes these numbers out:
+
+   1120 px   below it the side panel lies over the panes instead of beside them (app.js repeats this number)
+   1024 px   below it the buttons of the header show their icons only
+    800 px   below it, and on any upright screen below 1120 px, the 3D pane lies above the 2D pane
+    700 px   below it one pane shows at a time, and dialogs come up from the bottom edge;
+             the same on a screen less than 500 px high and less than 1024 px wide (a phone on its side)
+*/

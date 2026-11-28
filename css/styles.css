@@ -1,0 +1,603 @@
+/* Paper Craft styles. Order: 1 base, 2 components, 3 layout, 4 pattern, 5 smaller screens, 6 pointer and touch, 7 high contrast.
+   Colours, type sizes, weights, spacing steps, radii, shadows, layers and the sizes of controls come from tokens.css.
+   A measure that is a sum of tokens is written as that sum. A measure that belongs to one place only
+   (the width of a dialog, a flex basis) is written where it is used. Borders are 1 px; 2 px marks a state. */
+
+/* ------------------------------------------------------------------ 1 Base */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+html { overscroll-behavior-y: none; }               /* pulling the page down must not reload it: nothing is stored */
+html:has(dialog[open]) { overflow: hidden; }        /* the page behind a dialog does not scroll */
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-regular);
+  line-height: 1.4;
+  color: var(--c-ink);
+  background: var(--c-bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, p { margin: 0; }
+
+a { color: var(--c-action); }
+
+button, input, select { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--c-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--c-surface);
+}
+
+[hidden] { display: none !important; }
+
+/* visually hidden, still read by screen readers */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* numbers that must not jump when they change */
+.num { font-variant-numeric: tabular-nums; }
+
+.hint { font-size: var(--fs-12); color: var(--c-ink-3); }
+
+.error { color: var(--c-error); font-weight: var(--fw-medium); }
+
+/* Headings: 28 px for the page, 20 px for a card or dialog, 16 px for a pane */
+h1 { font-size: var(--fs-28); line-height: 1.2; font-weight: var(--fw-bold); letter-spacing: -0.02em; }
+.modal__head h2, .sizecard__form h2, .dropzone h2 { font-size: var(--fs-20); font-weight: var(--fw-semibold); letter-spacing: -0.01em; }
+.pane__head h2 { font-size: var(--fs-16); font-weight: var(--fw-semibold); }
+.section-title { font-size: var(--fs-12); font-weight: var(--fw-semibold); color: var(--c-ink-3); }
+
+/* ------------------------------------------------------------ 2 Components */
+
+/* Surfaces: white, with the large radius. Bars float over a pane. */
+.card, .modal, .option, .dropzone, .toolbar, .playbar, .zoombar { background: var(--c-surface); border-radius: var(--r-l); }
+.toolbar, .playbar, .zoombar { box-shadow: var(--sh-bar); }
+.card { border: 1px solid var(--c-line); }
+
+/* Button, and tool button: a button without a frame that shows an icon */
+.btn, .tool {
+  height: var(--control-h);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-m);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.btn {
+  padding: 0 var(--sp-4);
+  gap: var(--sp-2);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  white-space: nowrap;
+}
+.btn--primary { background: var(--c-action); border-color: var(--c-action); color: var(--c-on-dark); font-weight: var(--fw-semibold); }
+.btn--dark { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-on-dark); font-weight: var(--fw-semibold); }
+.btn--icon { width: var(--control-h); padding: 0; flex: none; }
+.btn--ghost { border-color: transparent; background: transparent; }
+.btn__compact { display: none; }                    /* an icon that shows only where the label does not */
+
+.tool {
+  position: relative;
+  min-width: var(--control-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink-2);
+  font-size: var(--fs-12);
+}
+.tool--wide { padding: 0 var(--sp-2); }
+.tool[aria-pressed="true"] { background: var(--c-tint); color: var(--c-action-strong); box-shadow: inset 0 0 0 2px var(--c-action); }
+.tool[aria-pressed="true"]:focus-visible { box-shadow: inset 0 0 0 2px var(--c-action), 0 0 0 5px var(--c-surface); }
+
+/* States, the same idea everywhere: pressed is a shade darker, switched off is muted and not clickable, busy shows the wait */
+.btn:active, .tool:active { filter: brightness(0.94); }
+.btn--ghost:active, .tool:active { background: var(--c-line); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn[aria-busy="true"] { cursor: progress; }
+.tool[aria-disabled="true"] { color: var(--c-border); cursor: default; background: transparent; filter: none; }
+
+/* Hover text: one tooltip for every control. app.js fills it, shows it on hover and on keyboard focus, and puts it beside the control. */
+.tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--z-tip);
+  max-width: min(260px, calc(100vw - 2 * var(--sp-2)));
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-s);
+  background: var(--c-ink);
+  color: var(--c-on-dark);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+/* Icons are drawn with strokes, of the same width on screen whatever grid an icon is drawn on */
+.icon { fill: none; stroke: currentColor; stroke-width: var(--icon-stroke); stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.icon > * { vector-effect: non-scaling-stroke; }
+.icon--fill { fill: currentColor; stroke: none; }
+
+/* Field */
+.field {
+  width: 100%;
+  height: var(--control-h);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-m);
+  padding: 0 var(--sp-3);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink);
+  background: var(--c-surface);
+}
+.field:disabled { background: var(--c-bg); color: var(--c-ink-3); }
+.field[aria-invalid="true"] { border-color: var(--c-error); border-width: 2px; }
+.field--name { font-weight: var(--fw-semibold); }
+
+.label { display: block; margin-bottom: var(--sp-1); font-size: var(--fs-12); color: var(--c-ink-3); }
+
+/* a field with its unit written inside, on the right */
+.unitfield { position: relative; display: block; }
+.unitfield .field { padding-right: calc(2 * var(--sp-5)); }
+.unitfield .unit { position: absolute; right: var(--sp-3); top: 0; line-height: var(--control-h); font-size: var(--fs-12); color: var(--c-ink-3); }
+
+/* Switch: a checkbox with its label, one row high */
+.switch { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--control-h); cursor: pointer; }
+.switch input, .option input { width: var(--check); height: var(--check); margin: 0; accent-color: var(--c-action); flex: none; }
+.switch:has(input:disabled) { color: var(--c-ink-3); cursor: default; }
+.switch__hint { display: block; }
+
+/* Setting: a switch that has more to set. The button at the end of its row opens a dialog. */
+.setting { display: flex; align-items: center; gap: var(--sp-2); }
+.setting .switch { flex: 1 1 0; min-width: 0; }
+.setting .btn { color: var(--c-ink-2); }
+
+/* Slider: a range with its name and value above it */
+input[type="range"] { height: var(--control-h); margin: 0; accent-color: var(--c-action); }
+.slider { display: flex; flex-direction: column; gap: var(--sp-1); }
+.slider__head { display: flex; justify-content: space-between; gap: var(--sp-2); }
+.slider input { width: 100%; }
+
+/* Tag: a small label */
+.tag {
+  display: inline-block;
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-s);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.tag--dark { background: var(--c-ink); color: var(--c-on-dark); }
+.tag--select { background: var(--c-select); color: var(--c-on-dark); }
+.tag--plain { background: var(--c-surface); color: var(--c-ink); box-shadow: 0 0 0 1px var(--c-line); }
+
+/* Modal: the one kind of menu. Every button of the header opens one over the dimmed page, and so does the button of a setting. */
+.modal {
+  width: calc(100% - 2 * var(--sp-6));
+  max-width: 480px;
+  max-height: calc(100dvh - 2 * var(--sp-4));
+  padding: 0;
+  border: 0;
+  color: var(--c-ink);
+  box-shadow: var(--sh-modal);
+  overscroll-behavior: contain;
+}
+.modal::backdrop { background: var(--c-scrim); }
+.modal--confirm { max-width: 420px; }
+.modal--wide { max-width: var(--content-w); }
+:where(.modal) p { color: var(--c-ink-2); }         /* :where, so that .hint and .error keep their own colour */
+.modal__box { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-6); }
+.modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.modal__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-2); }
+
+/* Option: one export choice */
+.options { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: var(--bar-h);
+  padding: var(--bar-pad) var(--sp-4);
+  border: 2px solid var(--c-line);
+  cursor: pointer;
+}
+.option:has(input:checked) { border-color: var(--c-action); background: var(--c-tint); }
+.option:has(input:disabled) { cursor: default; background: var(--c-bg); color: var(--c-ink-3); }
+.option__text { flex: 1; min-width: 0; }
+.option__title { display: block; font-weight: var(--fw-semibold); }
+.option__note { display: block; font-size: var(--fs-12); color: var(--c-ink-3); }
+.option__type { font-weight: var(--fw-medium); color: var(--c-ink-2); }
+.option:has(input:disabled) .option__type { color: inherit; }
+
+/* View switch: which pane shows, where there is room for one only. Hidden on larger screens (see 5). */
+.viewswitch { display: none; min-width: 0; padding: 2px; gap: 2px; border: 1px solid var(--c-border); border-radius: var(--r-m); background: var(--c-bg); }
+.viewswitch label { flex: 1 1 0; position: relative; }
+.viewswitch span { display: flex; align-items: center; justify-content: center; height: calc(var(--control-h) - 6px); padding: 0 var(--sp-4); border-radius: var(--r-s); font-weight: var(--fw-medium); white-space: nowrap; cursor: pointer; }
+.viewswitch input:checked + span { background: var(--c-surface); color: var(--c-action-strong); box-shadow: var(--sh-bar); }
+.viewswitch input:focus-visible + span { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- 3 Layout */
+
+.app { position: relative; min-height: 100%; display: flex; flex-direction: column; background: var(--c-bg); }
+body[data-screen="unfold"] .app { height: 100vh; height: 100dvh; } /* the editor fills the window and does not scroll; dvh follows the bars of a phone's browser */
+body[data-screen="import"] [data-editor-only] { display: none; }
+
+/* Header. The padding keeps clear of a phone's notch and rounded corners. */
+.header {
+  flex: none;
+  min-height: var(--strip-h);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-5);
+  padding: max(var(--sp-2), env(safe-area-inset-top)) max(var(--sp-4), env(safe-area-inset-right)) var(--sp-2) max(var(--sp-4), env(safe-area-inset-left));
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-line);
+}
+.brand { flex: none; display: flex; align-items: center; gap: var(--sp-2); }
+.brand__name { font-size: var(--fs-16); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+.header__name { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; padding-left: var(--sp-3); border-left: 1px solid var(--c-line); }
+.header__actions { flex: none; display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; }
+
+/* the project name in the header looks like text until it is hovered or focused; app.js sets --chars, its length */
+.title-input {
+  width: calc(var(--chars, 12) * 1ch + 2 * var(--sp-2) + 2px);
+  min-width: 0;
+  max-width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-m);
+  background: transparent;
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+}
+.title-input:focus { border-color: var(--c-border); background: var(--c-surface); }
+
+/* Import screen */
+.import { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; padding: calc(2 * var(--sp-5)) var(--sp-6) calc(2 * var(--sp-6)); }
+.import__inner { width: 100%; max-width: var(--content-w); display: flex; flex-direction: column; gap: var(--sp-6); }
+.import h1 { margin-bottom: var(--sp-2); }
+.import .lead { font-size: var(--fs-16); color: var(--c-ink-2); }
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  min-height: clamp(240px, 50dvh, 420px);          /* as high as there is room, so that its buttons stay in view on a low screen */
+  padding: calc(2 * var(--sp-4)) var(--sp-6);
+  text-align: center;
+  border: 2px dashed var(--c-border);
+}
+.dropzone.is-over { border-color: var(--c-action); background: var(--c-tint); }
+:where(.dropzone) p { color: var(--c-ink-3); }
+.dropzone__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+
+.loaded { display: flex; flex-direction: column; gap: var(--sp-4); }
+.namecard { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); }
+.namecard .icon { margin-bottom: var(--sp-3); color: var(--c-ok); }   /* level with the middle of the field beside it */
+.namecard__field { flex: 1 1 200px; min-width: 0; max-width: 480px; }
+
+/* Size card: a 3D preview beside the size form. On the Import screen and in the "Size and paper" dialog. */
+.sizecard { display: flex; flex-wrap: wrap; overflow: clip; }
+.sizecard .sizecard__preview { flex: 1 1 320px; min-width: 0; min-height: clamp(180px, 50dvh, 420px); background: var(--c-pane); touch-action: pan-y; } /* pan-y: a finger can still scroll the page across it */
+.sizecard__form { flex: 1.2 1 380px; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-6); }
+.sizecard__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: auto; }
+.sizecard__foot .hint { flex: 1 1 180px; }
+
+.sizeform { display: flex; flex-direction: column; gap: var(--sp-4); }
+.sizeform__dims, .sizeform__paper { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: var(--sp-3); }
+.sizeform .error { margin-top: calc(var(--sp-2) - var(--sp-4)); font-size: var(--fs-12); }
+.sizeform__dims + .switch { margin-top: calc(var(--sp-1) - var(--sp-4)); }
+.sizeform__scale { padding-top: var(--sp-4); border-top: 1px solid var(--c-line); }
+.sizeform__scale-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.sizeform__scale-row .unitfield { width: 120px; }
+.sizeform__scale .hint { margin-top: var(--sp-2); }
+
+/* Editor: 3D pane | divider | 2D pane | side panel. Fills the window; only the side panel scrolls. */
+.editor { position: relative; flex: 1 1 auto; display: flex; min-height: 0; --split: 50; }
+.pane { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--c-pane); overflow: hidden; }
+.pane--3d { flex: var(--split) 1 0px; }
+.pane--2d { flex: calc(100 - var(--split)) 1 0px; }
+.pane__head { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-4) var(--sp-4) 0; }
+.pane__panelbtn { position: absolute; top: var(--sp-2); right: var(--sp-2); z-index: var(--z-raised); }
+.pane__play { flex: none; min-height: var(--bar-h); margin-bottom: var(--sp-4); padding: 0 var(--sp-4); display: flex; align-items: center; justify-content: center; }
+/* the strip under each pane: switches under the model, the line legend under the pattern */
+.pane__foot, .legend { flex: none; min-height: var(--strip-h); display: flex; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--c-line); }
+.pane__foot { gap: var(--sp-1) var(--sp-4); padding: var(--sp-2) var(--sp-4); }
+.legend { gap: var(--sp-2) var(--sp-5); padding: var(--sp-3) var(--sp-4); font-size: var(--fs-12); color: var(--c-ink-3); }
+.legend > span { display: inline-flex; align-items: center; gap: var(--sp-2); }
+/* what the angles on the folds mean: shown only while they are */
+.legend > .legend__angles { display: none; }
+body:has([data-view="foldAngles"]:checked) .legend > .legend__angles { display: inline-flex; }
+
+/* Stage: the drawing area of a pane. Canvas or SVG fills it; labels float above. Gestures on it belong to the app, not to the browser. */
+.stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.stage > canvas, .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage > canvas { cursor: grab; }
+.stage > canvas:active { cursor: grabbing; }
+.stage > canvas:focus-visible { outline-offset: -4px; box-shadow: none; } /* inside the edge: the stage cuts off what lies outside */
+.stage__labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.stage__labels > * { position: absolute; left: 0; top: 0; }
+.stage__msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--sp-6); text-align: center; color: var(--c-ink-3); }
+.dim { padding: 0 2px; background: var(--c-pane); font-size: var(--fs-12); white-space: nowrap; }
+
+/* Divider between the two panes */
+.divider {
+  flex: none;
+  width: var(--sp-6);
+  background: linear-gradient(var(--c-line), var(--c-line)) center / 1px 100% no-repeat var(--c-pane);
+  cursor: col-resize;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.divider:focus-visible { outline-offset: -4px; box-shadow: none; }
+.divider__grip { width: var(--sp-4); height: calc(2 * var(--sp-5)); display: flex; align-items: center; justify-content: center; border: 1px solid var(--c-border); border-radius: var(--r-m); background: var(--c-surface); color: var(--c-ink-2); }
+
+/* Tool bar at the bottom of the 2D pane */
+.toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sp-4);
+  transform: translateX(-50%);
+  z-index: var(--z-raised);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--sp-4));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-1);
+  padding: var(--bar-pad);
+}
+.toolbar__sep { align-self: stretch; width: 1px; margin: var(--bar-pad) var(--sp-1); background: var(--c-line); }
+/* In a pane too narrow for the whole bar (about 425 px and its margins), the tools that do nothing yet step aside, so that the bar stays one row */
+.pane--2d .stage { container-type: inline-size; }
+@container (max-width: 459px) {
+  .tool--later, .toolbar__sep { display: none; }
+}
+
+/* Zoom buttons at the side of the 2D pane. Shown where a screen is touched (see 6). */
+.zoombar { position: absolute; top: var(--sp-5); right: var(--sp-2); z-index: var(--z-raised); display: none; flex-direction: column; gap: var(--sp-1); padding: var(--bar-pad); }
+
+/* Playback bar of the unfolding preview */
+.playbar { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); padding: var(--bar-pad) var(--sp-3) var(--bar-pad) var(--bar-pad); }
+.playbar input { flex: 1; min-width: 0; }
+.playbar__pos { flex: none; width: 44px; text-align: right; }
+
+/* For touch: the button that does what the Edges tool shows */
+.edge-confirm { pointer-events: auto; box-shadow: var(--sh-float); }
+
+/* Side panel */
+.panel { flex: 0 0 var(--panel-w); min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--c-surface); border-left: 1px solid var(--c-line); }
+.panel__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.panel__sec { padding: 0 var(--sp-4) var(--sp-1); border-top: 1px solid var(--c-line); }
+.panel__sec:first-child { border-top: 0; }
+.panel__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: var(--control-h); }
+/* a button at the end of a row reaches into the padding, so that what it shows ends where the text above and below it ends */
+.panel__sec .btn--icon { margin-right: calc(var(--sp-3) * -1); }
+/* the footer leaves room on the right for the round button that floats over it */
+.panel__foot { flex: none; display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-3) calc(var(--control-h) + 2 * var(--sp-4)) var(--sp-3) var(--sp-4); border-top: 1px solid var(--c-line); font-size: var(--fs-12); color: var(--c-ink-3); }
+
+/* The one round button: link to the source code */
+.github {
+  position: absolute;
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: var(--z-float);
+  width: var(--control-h);
+  height: var(--control-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--c-ink);
+  color: var(--c-on-dark);
+  box-shadow: var(--sh-float);
+}
+.github:focus-visible { box-shadow: 0 0 0 5px var(--c-surface); }
+
+/* --------------------------------------------------------------- 4 Pattern */
+/* The 2D pane is one SVG. Everything inside .sheet is in millimetres and is scaled by the zoom.
+   --px is the size of one screen pixel in millimetres, so labels can keep a fixed size on screen.
+   What is drawn over the sheet (selection, focus, widget, highlights) uses three strokes: 2 px lines, 6 px white halos under them, 5 px highlights. */
+
+.pattern { cursor: grab; outline: none; } /* the drawing as a whole never takes the focus; its parts do */
+.pattern.is-panning { cursor: grabbing; }
+.pattern.tool-edges { cursor: crosshair; }
+.pattern text { font-family: var(--font); pointer-events: none; }
+.pattern path, .pattern rect, .pattern line, .pattern circle { vector-effect: non-scaling-stroke; }
+
+.pg { fill: var(--c-paper); stroke: var(--c-border); stroke-width: 1px; filter: drop-shadow(0 calc(var(--px) * 4px) calc(var(--px) * 8px) var(--c-page-shadow)); }
+.pg-caption { font-size: calc(var(--px) * var(--fs-12)); fill: var(--c-ink-3); }
+.pg-number { fill: var(--c-ink-3); text-anchor: end; }
+
+.part { cursor: move; outline: none; } /* its focus ring is drawn by view2d.js: .focus-box */
+.pattern.tool-edges .part { cursor: crosshair; }
+.pt-face, .pt-tint { stroke: none; }              /* .pt-tint: a face in the colour of its part, which view2d.js gives it */
+.pt-face { fill: var(--c-paper); }
+.pt-flap { fill: var(--c-flap); stroke: none; }
+/* the lines of the pattern; the legend under the pane uses the same classes */
+.pt-cut, .pt-mountain, .pt-valley, .pt-guide { fill: none; stroke: var(--c-ink); stroke-width: 1px; stroke-linecap: round; pointer-events: none; }
+.pt-cut { stroke-width: 1.2px; }
+.pt-mountain { stroke-dasharray: var(--dash-mountain); }
+.pt-valley { stroke-dasharray: var(--dash-valley); }
+.pt-guide { stroke: var(--c-ink-3); stroke-dasharray: 1 3; }
+.pt-letter, .pt-name, .pt-id, .pt-angle { fill: var(--c-ink-2); text-anchor: middle; }
+.pt-letter { font-weight: var(--fw-bold); }
+.pt-id, .pt-angle { font-variant-numeric: tabular-nums; }
+
+/* Selection: orange box and the transform widget */
+.sel-box { fill: none; stroke: var(--c-select); stroke-width: 2px; pointer-events: none; }
+/* Keyboard focus on a part: the same ring as on every other control */
+.focus-box { fill: none; stroke: var(--c-ink); stroke-width: 2px; pointer-events: none; }
+.focus-box--halo { stroke: var(--c-surface); stroke-width: 6px; }
+.widget { color: var(--c-select); --hit: 18px; } /* --hit: how wide the invisible band is that takes a press; wider for a finger (see 6) */
+.widget__halo { fill: none; stroke: var(--c-surface); stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.widget__line { fill: none; stroke: currentColor; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.widget__ring-hit, .widget__axis-hit { fill: none; stroke: transparent; stroke-width: var(--hit); pointer-events: stroke; }
+.widget__ring-hit { cursor: grab; }
+.widget__axis-hit--x { cursor: ew-resize; }
+.widget__axis-hit--y { cursor: ns-resize; }
+.widget__centre { fill: currentColor; stroke: var(--c-surface); stroke-width: 2px; pointer-events: none; }
+.widget__handle { fill: var(--c-surface); stroke: currentColor; stroke-width: 2px; cursor: grab; }
+.widget__handle-hit { fill: transparent; stroke: none; pointer-events: none; } /* a larger target around the handle; it takes presses only for a finger (see 6) */
+.widget text { font-size: var(--fs-12); font-weight: var(--fw-bold); fill: currentColor; stroke: var(--c-surface); stroke-width: 3px; paint-order: stroke; }
+
+/* Edge highlight. Blue where a click does something (Edges tool), dark where it only shows what belongs together (Select tool), grey where nothing can be done. */
+.edge-hi { fill: none; stroke: var(--c-action); stroke-width: 5px; stroke-linecap: round; pointer-events: none; }
+.edge-hi--info { stroke: var(--c-ink); }
+.edge-hi--off { stroke: var(--c-border); }
+.edge-arrow { fill: none; stroke: var(--c-ink); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.edge-arrow-halo { fill: none; stroke: var(--c-surface); stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+/* ------------------------------------------------------ 5 Smaller screens */
+/* Four arrangements of the editor. The widths are listed in tokens.css.
+     wide      from 1120 px          3D | 2D | side panel
+     medium    below 1120 px         3D | 2D, the side panel lies over them and starts closed
+     upright   below 800 px, or an upright screen below 1120 px: the 3D pane above the 2D pane
+     compact   below 700 px, or a low screen (a phone on its side): one pane at a time, dialogs come up from the bottom edge
+   The editor never scrolls as a page: gestures on the panes would otherwise fight with scrolling. */
+
+/* Medium and below: the side panel lies over the panes */
+@media (max-width: 1119px) {
+  .panel { position: absolute; inset: 0 0 0 auto; z-index: var(--z-float); width: var(--panel-w); max-width: 100%; box-shadow: var(--sh-panel); }
+  .panel__foot { padding-right: var(--sp-4); }
+  body[data-screen="unfold"] .github { display: none; }
+}
+
+/* Below 1024: the buttons of the header show their icons; the labels stay for screen readers */
+@media (max-width: 1023px) {
+  .header { gap: var(--sp-2) var(--sp-3); }
+  body[data-screen="unfold"] .header__actions .btn { width: var(--control-h); padding: 0; }
+  body[data-screen="unfold"] .header__actions .btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body[data-screen="unfold"] .btn__compact { display: block; }
+}
+
+/* Upright: the 3D pane above the 2D pane. The 3D pane is wide and low here, so its switches and "Play unfolding" share one row. */
+@media (min-width: 700px) and (max-width: 799px) and (min-height: 500px), (min-width: 700px) and (max-width: 1119px) and (orientation: portrait) {
+  .editor { flex-direction: column; }
+  .divider { display: none; }
+  .pane--3d { flex: 0 0 38%; display: grid; grid-template: auto minmax(0, 1fr) auto / auto minmax(0, 1fr); }
+  .pane--2d { flex: 1 1 0; }
+  .pane--3d .pane__head { grid-area: 1 / 1 / 2 / -1; }
+  .pane--3d .stage { grid-area: 2 / 1 / 3 / -1; }
+  .pane--3d .pane__foot { grid-area: 3 / 1; }
+  .pane--3d .pane__play { grid-area: 3 / 2; margin: 0; border-top: 1px solid var(--c-line); }
+}
+
+/* Compact: one pane at a time */
+@media (max-width: 699px), (max-width: 1023px) and (max-height: 499px) {
+  .header { min-height: 0; padding: max(var(--sp-1), env(safe-area-inset-top)) max(var(--sp-2), env(safe-area-inset-right)) var(--sp-1) max(var(--sp-2), env(safe-area-inset-left)); gap: var(--sp-1) var(--sp-2); }
+  .header__actions { gap: var(--sp-1); }
+  .brand .tag { display: none; }
+  .viewswitch { display: flex; }
+
+  /* both panes lie in the same cell, so the hidden one keeps its size and nothing has to be drawn anew.
+     Never lower than 300 px: on a very low window (a desktop at 400 % zoom) the page scrolls rather than squeezing the pane. */
+  .editor { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 300px; }
+  .pane { grid-area: 1 / 1; }
+  .divider { display: none; }
+  body:has(#view-3d:checked) .pane--2d, body:not(:has(#view-3d:checked)) .pane--3d { visibility: hidden; }
+  .pane__head { display: none; }
+  .pane__play { min-height: calc(var(--control-h) + 2 * var(--sp-1)); margin-bottom: 0; padding: 0 var(--sp-2); }
+  .playbar .hint { display: none; }                 /* "Folded" and "Flat": the slider gets their room */
+  .pane__foot { min-height: calc(var(--control-h) + var(--sp-1)); padding: 0 var(--sp-2); gap: 0 var(--sp-2); justify-content: space-between; }
+  .pane__foot .switch { gap: var(--sp-2); }
+  .pane__panelbtn { right: max(var(--sp-2), env(safe-area-inset-right)); }
+  .zoombar { top: calc(var(--control-h) + 2 * var(--sp-2)); right: max(var(--sp-2), env(safe-area-inset-right)); } /* under the button for the side panel */
+
+  /* tool bar: at the bottom edge, the working tools share its width; no wrapping, no scrolling */
+  .toolbar { left: 0; right: 0; bottom: 0; transform: none; width: auto; max-width: 480px; margin: 0 auto; flex-wrap: nowrap; gap: 0; padding: var(--sp-1); border-radius: var(--r-l) var(--r-l) 0 0; }
+  .toolbar > .tool { flex: 1 1 0; }
+  .toolbar__sep, .tool--later { display: none; }
+
+  .legend { min-height: 0; padding: var(--bar-pad) var(--sp-3); gap: var(--sp-1) var(--sp-3); justify-content: center; }
+  .legend svg:not(.icon) { width: var(--sp-5); }
+
+  /* every dialog is a sheet from the bottom edge: as high as its content, at most the screen; its buttons stay in view */
+  .modal { width: 100%; max-width: none; max-height: 100dvh; margin: auto 0 0; border-radius: var(--r-l) var(--r-l) 0 0; }
+  .modal__box { padding: var(--sp-4) var(--sp-4) 0; }
+  .modal__foot { position: sticky; bottom: 0; margin: 0 calc(var(--sp-4) * -1); padding: var(--sp-3) var(--sp-4) max(var(--sp-3), env(safe-area-inset-bottom)); background: var(--c-surface); border-top: 1px solid var(--c-line); }
+  .modal__foot .btn { flex: 1 1 0; }
+}
+
+/* A low screen: no legend. Wide and low (a phone on its side): in the size dialog the preview stays beside the form while the form scrolls. */
+@media (max-width: 1023px) and (max-height: 499px) {
+  .legend { display: none; }
+}
+@media (min-width: 700px) and (max-width: 1023px) and (max-height: 499px) {
+  .modal .sizecard__preview { align-self: flex-start; position: sticky; top: 0; min-height: calc(100dvh - 150px); }
+}
+
+/* Phone width: the header takes two rows, the side panel and the Import form come up from the bottom edge */
+@media (max-width: 699px) {
+  .header { flex-wrap: wrap; }
+  body[data-screen="unfold"] .brand, body[data-screen="import"] .header__name { display: none; }
+  .header__name { flex: 1 1 0; padding-left: 0; border-left: 0; }
+  .viewswitch { order: 3; flex: 1 1 100%; }
+
+  .panel { position: fixed; inset: auto 0 0 0; width: auto; max-height: min(60dvh, 440px); border-left: 0; border-radius: var(--r-l) var(--r-l) 0 0; padding-bottom: env(safe-area-inset-bottom); }
+
+  .import { padding: var(--sp-5) var(--sp-4) var(--sp-6); }
+  .import__inner { gap: var(--sp-4); }
+  .dropzone { padding: var(--sp-5) var(--sp-4); }
+  .sizecard .sizecard__preview { min-height: clamp(160px, 30dvh, 260px); }
+  .sizecard__form { padding: var(--sp-4); }
+  /* "Unfold model" stays in view while the form above it scrolls */
+  .import .sizecard__foot { position: sticky; bottom: 0; margin: 0 calc(var(--sp-4) * -1) calc(var(--sp-4) * -1); padding: var(--sp-3) var(--sp-4) max(var(--sp-3), env(safe-area-inset-bottom)); background: var(--c-surface); border-top: 1px solid var(--c-line); }
+  .import .sizecard__foot .btn { flex: 1 1 100%; }
+  body[data-screen="import"] .github { position: static; flex: none; margin: 0 var(--sp-4) var(--sp-4) auto; }
+}
+
+/* ---------------------------------------------------- 6 Pointer and touch */
+
+/* Hover belongs to pointers that can hover. On a touch screen a hover style would stick after a tap. */
+@media (hover: hover) {
+  a:hover { color: var(--c-action-strong); }
+  .btn:hover:not(:disabled) { background: var(--c-bg); }
+  .btn--primary:hover:not(:disabled) { background: var(--c-action-strong); border-color: var(--c-action-strong); }
+  .btn--dark:hover:not(:disabled) { background: var(--c-ink-2); }
+  .btn--ghost:hover:not(:disabled), .tool:hover:not([aria-disabled="true"]) { background: var(--c-pane); }
+  .tool[aria-pressed="true"]:hover { background: var(--c-tint); }
+  .title-input:hover { border-color: var(--c-border); background: var(--c-surface); }
+  .option:hover:not(:has(input:disabled, input:checked)) { border-color: var(--c-border); }
+  .github:hover { background: var(--c-ink-2); }
+}
+
+/* A screen that is touched, alone or beside a mouse: zoom buttons, for those who cannot pinch */
+@media (any-pointer: coarse) {
+  .zoombar { display: flex; }
+}
+
+/* A finger as the main pointer: larger targets on the transform widget; type of 16 px in fields, below which iOS zooms the page */
+@media (pointer: coarse) {
+  input, select { font-size: var(--fs-16); }
+  .widget { --hit: 36px; }
+  .widget__handle-hit { pointer-events: all; cursor: grab; }
+}
+
+/* ------------------------------------------------------- 7 High contrast */
+
+/* High-contrast mode replaces backgrounds and drops shadows: give floating surfaces and chosen states a real edge */
+@media (forced-colors: active) {
+  .toolbar, .playbar, .zoombar, .modal, .panel, .github { border: 1px solid CanvasText; }
+  .tool[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .option:has(input:checked), .viewswitch input:checked + span { outline: 2px solid Highlight; }
+}
