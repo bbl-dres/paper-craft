@@ -10,7 +10,7 @@ Browser-based prototype that turns a 3D model into a printable paper pattern: lo
 
 ## Demo
 
-**Live demo:** https://bbl-dres.github.io/paper-craft/ (add `#sample` to start with the sample model)
+**Live demo:** https://bbl-dres.github.io/paper-craft/
 
 <p align="center">
   <img src="assets/preview-1.jpg" alt="Paper Craft editor: the 3D model beside its 2D pattern, with one part selected in both" width="49%" align="top"/>
